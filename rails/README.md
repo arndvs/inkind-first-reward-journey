@@ -12,7 +12,7 @@ The Rails app that owns the real-time events, the saved restaurants, and the row
 
 Rails runs in WSL2 Ubuntu. Native Windows Ruby isn't supported. The repo has one working copy, edited in VS Code on Windows. Ruby commands run in WSL against the same folder, at `/mnt/c/…/rails`. Don't create a second clone.
 
-1. **Install Ruby with Mise.** Mise installs the version in `.ruby-version` (3.4.12) without sudo:
+1. **Install Ruby with Mise.** Mise installs the version in `.ruby-version` (3.4.13) without sudo:
 
    ```bash
    curl https://mise.run | sh
@@ -20,7 +20,7 @@ Rails runs in WSL2 Ubuntu. Native Windows Ruby isn't supported. The repo has one
    exec bash -l
    cd /mnt/c/Users/<you>/dev/clients/inkind/inkind-first-credit-journey/rails
    mise install
-   ruby -v   # 3.4.12
+   ruby -v   # 3.4.13
    ```
 
 2. **Install and prepare the app:**

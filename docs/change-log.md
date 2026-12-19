@@ -4,6 +4,35 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-19: secret scan in CI (#22)
+
+### Why this change
+
+Keeping keys out of git relied on running `git check-ignore` by hand before commits (`rails/ARCHITECTURE.md` §4 and §11). Found by the build-patterns reverse audit (fix plan #18, slice S4).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `scripts/test_secret_scan.py`: key files, `.env` files (not `.env.example`) and private-key headers are each caught, by path and line, in a throwaway git repo; output never contains the secret; untracked files are ignored | `ModuleNotFoundError: No module named 'secret_scan'` | `scripts/secret_scan.py` (standard library) and `.github/workflows/secret-scan.yml`, which runs the tests and then the scan on every push and pull request |
+
+The scanner and its tests were written in the same sitting; the red run above was made by running the tests without the scanner.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Secret scan tests | 6 passed |
+| Scan of this repo | Clean. A planted `rails/config/master.key` was reported and exited 1 |
+
+### Files changed
+
+- `scripts/secret_scan.py`, `scripts/test_secret_scan.py`, `.github/workflows/secret-scan.yml`
+- `rails/ARCHITECTURE.md` §4 and §11: the manual `check-ignore` step now points at the scan
+- Docs: this log, [verification.md](verification.md)
+
+---
+
 ## 2026-12-19: fail when committed previews are stale (#21)
 
 ### Why this change

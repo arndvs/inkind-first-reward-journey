@@ -9,6 +9,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 | Liquid blocks, messages, parity, bundle | `cd liquid && python -m pytest tests -q` | 187 passed | 2026-12-19 | Yes (Linux, Python 3.12) |
 | Rails models, payloads, outbox, export, controllers, console | `cd rails && bin/ci` (WSL2) | 146 runs, 0 failures, 0 errors. RuboCop: 98 files, no offenses. Brakeman: no warnings. bundler-audit: no vulnerabilities. Importmap audit: passed. Seeds replant: passed | 2026-11-06 | Yes |
 | Rails contract test (payload shape vs. `01-data-contract.md`) | Included in the Rails run | Passed, including the save and purchase samples in section 3 | 2026-11-06 | Yes |
+| Secret scan and its tests | `python -m unittest discover -s scripts` then `python scripts/secret_scan.py` | 6 tests passed; scan clean | 2026-12-19 | Yes (Linux, Python 3.12) |
 | Warehouse checks | Run `sql/00`, `sql/01`, `sql/02`, then `sql/03_checks.sql` in a Snowflake worksheet | 11 of 11 (per `sql/results/`; not re-run here) | Recorded earlier | No |
 | Braze trial render | Preview in the Braze trial workspace (`liquid/README.md`) | Recorded in `liquid/README.md` | Recorded earlier | No |
 
@@ -20,7 +21,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 
 ## Rails run
 
-Ruby 3.4.12 runs in WSL2 Ubuntu through `mise`. Start the command with `bash -ic`, so the `mise` shim loads; a plain `bash -lc` does not find Ruby. Native Windows Ruby is not supported (`rails/README.md`). The full check is `bin/ci`, which is the same script CI runs. To run only the tests:
+Ruby 3.4.13 runs in WSL2 Ubuntu through `mise`. Start the command with `bash -ic`, so the `mise` shim loads; a plain `bash -lc` does not find Ruby. Native Windows Ruby is not supported (`rails/README.md`). The full check is `bin/ci`, which is the same script CI runs. To run only the tests:
 
 ```bash
 cd /mnt/c/Users/aaron/dev/clients/inkind/inkind-first-credit-journey/rails
@@ -49,6 +50,7 @@ Slices from the fix plan (#18), one pull request each.
 
 - #20, bundle tests in a temporary folder: Liquid 185 passed (one new test). The tests no longer write to `liquid/build/`.
 - #21, stale-preview check: Liquid 187 passed (two new tests). The previews were stale (the removed-context case was missing) and are rebuilt.
+- #22, secret scan in CI: 6 tests passed; the repo scans clean. A planted `rails/config/master.key` was reported and failed the scan.
 
 ## Earlier pass: remove a saved restaurant (2026-11-06)
 
