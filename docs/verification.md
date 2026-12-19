@@ -6,7 +6,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 
 | Check | Command | Last result | Date | Run here? |
 |---|---|---|---|---|
-| Liquid blocks, messages, parity, bundle | `cd liquid && python -m pytest tests -q` | 185 passed | 2026-12-19 | Yes (Linux, Python 3.12) |
+| Liquid blocks, messages, parity, bundle | `cd liquid && python -m pytest tests -q` | 187 passed | 2026-12-19 | Yes (Linux, Python 3.12) |
 | Rails models, payloads, outbox, export, controllers, console | `cd rails && bin/ci` (WSL2) | 146 runs, 0 failures, 0 errors. RuboCop: 98 files, no offenses. Brakeman: no warnings. bundler-audit: no vulnerabilities. Importmap audit: passed. Seeds replant: passed | 2026-11-06 | Yes |
 | Rails contract test (payload shape vs. `01-data-contract.md`) | Included in the Rails run | Passed, including the save and purchase samples in section 3 | 2026-11-06 | Yes |
 | Warehouse checks | Run `sql/00`, `sql/01`, `sql/02`, then `sql/03_checks.sql` in a Snowflake worksheet | 11 of 11 (per `sql/results/`; not re-run here) | Recorded earlier | No |
@@ -48,6 +48,7 @@ python liquid/tests/build_previews.py --screenshots  # adds PNGs (needs playwrig
 Slices from the fix plan (#18), one pull request each.
 
 - #20, bundle tests in a temporary folder: Liquid 185 passed (one new test). The tests no longer write to `liquid/build/`.
+- #21, stale-preview check: Liquid 187 passed (two new tests). The previews were stale (the removed-context case was missing) and are rebuilt.
 
 ## Earlier pass: remove a saved restaurant (2026-11-06)
 
