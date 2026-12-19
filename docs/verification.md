@@ -6,7 +6,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 
 | Check | Command | Last result | Date | Run here? |
 |---|---|---|---|---|
-| Liquid blocks, messages, parity, bundle | `cd liquid && python -m pytest tests -q` | 184 passed | 2026-11-06 | Yes |
+| Liquid blocks, messages, parity, bundle | `cd liquid && python -m pytest tests -q` | 185 passed | 2026-12-19 | Yes (Linux, Python 3.12) |
 | Rails models, payloads, outbox, export, controllers, console | `cd rails && bin/ci` (WSL2) | 146 runs, 0 failures, 0 errors. RuboCop: 98 files, no offenses. Brakeman: no warnings. bundler-audit: no vulnerabilities. Importmap audit: passed. Seeds replant: passed | 2026-11-06 | Yes |
 | Rails contract test (payload shape vs. `01-data-contract.md`) | Included in the Rails run | Passed, including the save and purchase samples in section 3 | 2026-11-06 | Yes |
 | Warehouse checks | Run `sql/00`, `sql/01`, `sql/02`, then `sql/03_checks.sql` in a Snowflake worksheet | 11 of 11 (per `sql/results/`; not re-run here) | Recorded earlier | No |
@@ -43,7 +43,13 @@ python liquid/tests/build_previews.py --screenshots  # adds PNGs (needs playwrig
 - Live Snowflake data: the SQL checks use fictional data in `INKIND_POC`.
 - Customer behaviour: see [customer-validation.md](customer-validation.md).
 
-## Latest pass: remove a saved restaurant (2026-11-06)
+## Latest pass: fix plan slices (2026-12-19)
+
+Slices from the fix plan (#18), one pull request each.
+
+- #20, bundle tests in a temporary folder: Liquid 185 passed (one new test). The tests no longer write to `liquid/build/`.
+
+## Earlier pass: remove a saved restaurant (2026-11-06)
 
 - Rails: `bin/ci` passed, 146 runs (the earlier baseline was 137; nine tests were added for this change).
 - Liquid: 184 passed (the earlier baseline was 180; four cases were added for the removed Canvas context).
