@@ -4,6 +4,35 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-19: fail when committed previews are stale (#21)
+
+### Why this change
+
+`liquid/previews/` is built from the blocks and fixtures and committed, but nothing checked it was rebuilt after a change. Found by the build-patterns reverse audit (fix plan #18, slice S3).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `test_previews_current.py`: the committed previews match a fresh build, and the check catches a missing, extra and edited preview | `TypeError: build() got an unexpected keyword argument 'out'` | `build_previews.build(out=...)`, default `liquid/previews/` |
+| Same test, after the green change | `missing from previews/: email-context-removed.html`, `push-context-removed.txt`; `out of date: index.html` | Previews rebuilt. The removed-context case added on 2026-11-06 had never been built into them |
+
+Counts: 2 new Liquid tests (185 to 187).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Liquid tests | 187 passed |
+
+### Files changed
+
+- `liquid/tests/build_previews.py`, `liquid/tests/test_previews_current.py`, `liquid/README.md`
+- Previews: `index.html` and the new `email-context-removed.html` and `push-context-removed.txt`. Screenshots unchanged
+- Docs: this log, [verification.md](verification.md)
+
+---
+
 ## 2026-12-19: bundle tests build into a temporary folder (#20)
 
 ### Why this change
