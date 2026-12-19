@@ -21,7 +21,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 
 ## Rails run
 
-Ruby 3.4.12 runs in WSL2 Ubuntu through `mise`. Start the command with `bash -ic`, so the `mise` shim loads; a plain `bash -lc` does not find Ruby. Native Windows Ruby is not supported (`rails/README.md`). The full check is `bin/ci`, which is the same script CI runs. To run only the tests:
+Ruby 3.4.13 runs in WSL2 Ubuntu through `mise`. Start the command with `bash -ic`, so the `mise` shim loads; a plain `bash -lc` does not find Ruby. Native Windows Ruby is not supported (`rails/README.md`). The full check is `bin/ci`, which is the same script CI runs. To run only the tests:
 
 ```bash
 cd /mnt/c/Users/aaron/dev/clients/inkind/inkind-first-credit-journey/rails
