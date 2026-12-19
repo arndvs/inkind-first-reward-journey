@@ -35,6 +35,7 @@ Status values: **Accepted** (in force), **Open** (answer needed), **Deferred** (
 | D-24 | Deleting a user or restaurant writes no `restaurant_unsaved` event. | A cascade is not a user action, and an event for a record being deleted cannot be sent. `destroyed_by_association` makes the rule explicit, instead of depending on the order of the associations. | `rails/app/models/saved_restaurant.rb` |
 | D-25 | A Canvas context restaurant is featured only while the profile lists it, or when the profile has no list. | A removed save must not be named after its removal. With no list, the context is the only signal, so it is kept. This is the one intended change to Liquid output. | `liquid/blocks/logic/ik_get_saved_restaurant.liquid`, `03-message.liquid` |
 | D-26 | Patch-level Rails and sanitizer gems are updated within `~> 8.1.4`. | The audit found advisories against 8.1.4, and the fixes are patch releases. The constraint and the code are unchanged. | `rails/Gemfile.lock` |
+| D-27 | A reward is redeemed by one conditional update that takes it only while `redeemed_at` is null. When it takes nothing, the payment is refused and rolled back with the usual "no unused referral reward" error. | The validation and the redeem were separate statements, so two payments made at the same time could both pass the validation and both spend the reward. SQLite serialises writes, which hid this locally; Postgres would not. | `rails/app/services/payments/record.rb` (#19) |
 
 ## Deferred
 

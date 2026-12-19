@@ -92,6 +92,7 @@ Status: **Built** means the repo enforces it and a check covers it. **Designed**
 |---|---|---|---|---|
 | Reward is usable only while unredeemed | `redeemed_at` is null | `rails/app/services/payments/record.rb` | `rails/test/models/txn_test.rb` | Built |
 | Payment must meet the reward minimum | subtotal ≥ minimum | `rails/app/models/txn.rb` | `rails/test/models/txn_test.rb` | Built |
+| A reward is redeemed once, even under concurrent payments | conditional update on `redeemed_at IS NULL` | `rails/app/services/payments/record.rb` | `rails/test/services/payments/record_test.rb` | Built |
 | One referral welcome reward per user | partial unique index | `rails/db/schema.rb` | Not asserted by a test | Built; needs confirmation (D-01) |
 | Each delivery is stored once | unique `idempotency_key` | `rails/app/models/braze_delivery.rb` | `rails/test/models/braze_delivery_test.rb` | Built |
 | Removing a saved restaurant writes `restaurant_unsaved` and sends the remaining list | `SavedRestaurant` `after_destroy`; `Braze::Payloads.restaurant_unsaved` | `rails/test/models/callbacks_test.rb`, `rails/test/lib/braze/payloads_test.rb`, `rails/test/integration/console_test.rb` | Built |

@@ -4,6 +4,37 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-19: redeem the reward with one conditional update (#19)
+
+### Why this change
+
+`Payments::Record` validated the reward as unused, then redeemed it in a separate update. Two payments made at the same time could both pass the validation and both spend the same reward. SQLite serialises writes, so the local tests never showed it; Postgres would. Found by the build-patterns reverse audit (fix plan #18, slice S1). Recorded as D-27.
+
+### Red and green
+
+The race can't be reproduced with two real transactions inside the test transaction, so it is tested in two parts. The red commit (`1cfdc14`) ran in CI before the fix.
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `record_test`: redeeming a reward that another payment redeemed after it was read takes nothing and reports it | `Expected: false, Actual: true` (the old redeem overwrote the first payment's `redeemed_at`) | `redeem_reward!` is `Reward.where(id:, redeemed_at: nil).update_all(redeemed_at:, updated_at:) == 1` |
+| `record_test`: a payment whose reward was taken by another payment is refused and changes nothing | `ActiveRecord::RecordInvalid expected but nothing was raised.` | `call` adds the "no unused referral reward" error and raises inside the transaction, so the payment rolls back and no purchase job is queued |
+
+Counts: 2 new Rails tests (146 to 148).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Rails tests | Run in GitHub Actions (this workspace can't install the gems). Red commit: 148 runs, 2 failures, both the new tests. Green: see the pull request's run |
+
+### Files changed
+
+- Rails: `app/services/payments/record.rb`, `app/models/txn.rb` (shares the error message constant)
+- Rails tests: `test/services/payments/record_test.rb`
+- Docs: [journey-spec.md](journey-spec.md) §4 rules table, [decisions.md](decisions.md) D-27, this log, [verification.md](verification.md)
+
+---
+
 ## 2026-12-19: secret scan in CI (#22)
 
 ### Why this change

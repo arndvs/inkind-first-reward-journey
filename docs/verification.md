@@ -50,6 +50,7 @@ Slices from the fix plan (#18), one pull request each.
 
 - #20, bundle tests in a temporary folder: Liquid 185 passed (one new test). The tests no longer write to `liquid/build/`.
 - #21, stale-preview check: Liquid 187 passed (two new tests). The previews were stale (the removed-context case was missing) and are rebuilt.
+- #19, conditional reward redemption: Rails run in GitHub Actions only (the gem host is blocked in the workspace used). The red commit failed exactly the 2 new tests of 148.
 - #22, secret scan in CI: 6 tests passed; the repo scans clean. A planted `rails/config/master.key` was reported and failed the scan.
 
 ## Earlier pass: remove a saved restaurant (2026-11-06)
