@@ -25,11 +25,12 @@ Counts: 2 new Rails tests (146 to 148).
 
 | Check | Result |
 |---|---|
-| Rails tests | Run in GitHub Actions (this workspace can't install the gems). Red commit: 148 runs, 2 failures, both the new tests. Green: see the pull request's run |
+| Rails tests | Run in GitHub Actions (this workspace can't install the gems). Red commit: 148 runs, 2 failures, both the new tests. Green: 148 runs, 0 failures; Brakeman and RuboCop clean |
+| Brakeman | 8.1.0 refused to run once 8.1.1 was out (`--ensure-latest`); 8.1.1 then reported CVE-2026-132825 in Ruby 3.4.12. Both fixed on this branch: Brakeman 8.1.1 and Ruby 3.4.13 |
 
 ### Files changed
 
-- Rails: `app/services/payments/record.rb`, `app/models/txn.rb` (shares the error message constant)
+- Rails: `app/services/payments/record.rb`, `app/models/txn.rb` (shares the error message constant), `Gemfile.lock` (Brakeman 8.1.1), `.ruby-version` (3.4.13), `README.md`
 - Rails tests: `test/services/payments/record_test.rb`
 - Docs: [journey-spec.md](journey-spec.md) §4 rules table, [decisions.md](decisions.md) D-27, this log, [verification.md](verification.md)
 
