@@ -4,6 +4,33 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-19: bundle tests build into a temporary folder (#20)
+
+### Why this change
+
+The Braze bundle tests ran `liquid/tools/braze_bundle.py`, which always wrote into `liquid/build/braze-bundle/` in the working tree. Running the tests replaced whatever bundle was there. Found by the build-patterns reverse audit (fix plan #18, slice S2).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `test_bundle.py`: `--out` writes only to the given folder and leaves `liquid/build/` as it was | `AssertionError: assert False` on `(out / "email_body.liquid").exists()`: the tool ignored `--out` and wrote to `liquid/build/` | `braze_bundle.main(out)` and an `--out` option, default unchanged; one session fixture in `conftest.py` builds into a temporary folder for `test_bundle.py`, `test_trial_body.py` and `test_trial_outputs.py` |
+
+Counts: 1 new Liquid test (184 to 185).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Liquid tests | 185 passed; `liquid/build/` absent before and after the run |
+
+### Files changed
+
+- `liquid/tools/braze_bundle.py`, `liquid/tests/conftest.py`, `liquid/tests/test_bundle.py`, `liquid/tests/test_trial_body.py`, `liquid/tests/test_trial_outputs.py`
+- Docs: this log, [verification.md](verification.md)
+
+---
+
 ## 2026-11-06: remove a saved restaurant
 
 ### Why this change

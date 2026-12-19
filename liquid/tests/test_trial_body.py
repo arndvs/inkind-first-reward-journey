@@ -8,20 +8,15 @@ import re
 import pytest
 
 from fixtures import CASES
-from harness import Abort, LIQUID_DIR, render, render_or_abort
+from harness import Abort, render, render_or_abort
 
-TRIAL = LIQUID_DIR / "build" / "braze-bundle" / "email_body_trial.liquid"
-FULL = LIQUID_DIR / "build" / "braze-bundle" / "email_body.liquid"
 INCLUDE = re.compile(r"\{\{content_blocks\.\$\{(\w+)\}\}\}")
 
 
 @pytest.fixture(scope="session")
-def bundle_bodies():
-    import subprocess
-    import sys
-
-    subprocess.run([sys.executable, str(LIQUID_DIR / "tools" / "braze_bundle.py")], check=True)
-    return TRIAL.read_text(encoding="utf-8"), FULL.read_text(encoding="utf-8")
+def bundle_bodies(bundle):
+    return (bundle / "email_body_trial.liquid").read_text(encoding="utf-8"), \
+        (bundle / "email_body.liquid").read_text(encoding="utf-8")
 
 
 def test_trial_body_has_no_connected_content(bundle_bodies):
