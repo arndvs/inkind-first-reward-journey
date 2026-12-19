@@ -4,6 +4,38 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-19: export heartbeat on the warehouse page (#28)
+
+### Why this change
+
+A failed export leaves its rows pending for the next run, and a stopped queue runs nothing, but nothing showed either. Found by the build-patterns reverse audit (fix plan #18, slice S10). Recorded as D-28.
+
+### Red and green
+
+The red commit ran in CI first: 158 runs, 9 errors and 1 failure, all in the 10 new tests (`uninitialized constant JobRun` and `Warehouse::ExportJob::OVERDUE_AFTER`; the never-run page text missing).
+
+| Red test | Green change |
+|---|---|
+| `job_run_test`: never run; ok within 25 minutes and overdue after; never succeeded is measured from the first start; a failure after a recent success isn't overdue on its own | `JobRun.status` |
+| `warehouse/export_job_test`: a success records start and success; a failure records time and error, keeps the last success and re-raises; the threshold matches the schedule in `config/recurring.yml` | `job_runs` table; `JobRun.record` wraps `Warehouse::ExportJob#perform`; `OVERDUE_AFTER = 25.minutes` |
+| `warehouse_test`: the page says when the export never ran, shows the last success, failure and error with an Overdue warning, and shows no warning when on time | "Export health" section on the warehouse page |
+
+Counts: 10 new Rails tests (148 to 158).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Rails tests (GitHub Actions) | 158 runs, 0 failures; Brakeman and RuboCop clean |
+
+### Files changed
+
+- Rails: `db/migrate/20261219100001_create_job_runs.rb`, `db/schema.rb` (written by hand to match the migration; the CI run loads it), `app/models/job_run.rb`, `app/jobs/warehouse/export_job.rb`, `app/controllers/warehouse_controller.rb`, `app/views/warehouse/show.html.erb`
+- Rails tests: `test/models/job_run_test.rb`, `test/jobs/warehouse/export_job_test.rb`, `test/integration/warehouse_test.rb`
+- Docs: `rails/ARCHITECTURE.md` §5, [decisions.md](decisions.md) D-28, this log, [verification.md](verification.md)
+
+---
+
 ## 2026-12-19: redeem the reward with one conditional update (#19)
 
 ### Why this change

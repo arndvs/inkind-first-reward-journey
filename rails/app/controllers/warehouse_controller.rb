@@ -1,6 +1,8 @@
 class WarehouseController < ApplicationController
   def show
     @pending = Warehouse::Export.new(client: nil).pending_counts
+    @export_run = JobRun.find_by(name: Warehouse::ExportJob::RUN_NAME)
+    @export_status = JobRun.status(@export_run, now: Time.current, overdue_after: Warehouse::ExportJob::OVERDUE_AFTER)
   end
 
   # Runs the export in the background job, the same as the schedule does.

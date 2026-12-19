@@ -19,6 +19,36 @@ class WarehouseTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "1"
   end
 
+  test "the warehouse page says when the export has never run" do
+    get warehouse_path
+
+    assert_includes response.body, "The export has never run"
+  end
+
+  test "the warehouse page shows the last success and failure, and warns when the export is overdue" do
+    last_success = Time.utc(2026, 12, 19, 9, 0, 0)
+    JobRun.create!(name: Warehouse::ExportJob::RUN_NAME, first_started_at: last_success, last_started_at: last_success + 20.minutes,
+                   last_success_at: last_success, last_failure_at: last_success + 20.minutes,
+                   last_error: "Snowflake::Error: warehouse suspended")
+
+    travel_to(last_success + 30.minutes) { get warehouse_path }
+
+    assert_includes response.body, "Overdue"
+    assert_includes response.body, "2026-12-19 09:00:00 UTC"
+    assert_includes response.body, "warehouse suspended"
+  end
+
+  test "the warehouse page shows no warning while the export is on time" do
+    last_success = Time.utc(2026, 12, 19, 9, 0, 0)
+    JobRun.create!(name: Warehouse::ExportJob::RUN_NAME, first_started_at: last_success, last_started_at: last_success,
+                   last_success_at: last_success)
+
+    travel_to(last_success + 10.minutes) { get warehouse_path }
+
+    assert_not_includes response.body, "Overdue"
+    assert_not_includes response.body, "never run"
+  end
+
   test "run export now enqueues the export job" do
     assert_enqueued_with(job: Warehouse::ExportJob) do
       post warehouse_export_path
