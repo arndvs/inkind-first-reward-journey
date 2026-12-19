@@ -130,6 +130,7 @@ All times are stored in UTC. Money is integer cents; it's converted to `NUMBER(1
 | `app_events` | `user:references`, `event_name:string`, `restaurant:references` (nullable), `occurred_at:datetime`, `exported_at:datetime` | index `[exported_at]` |
 | `braze_deliveries` | `idempotency_key:string`, `user:references`, `endpoint:string`, `payload:json`, `status:string` (`pending`, `recorded`, `failed`), `attempts:integer` (default 0), `last_error:text`, `recorded_at:datetime`, timestamps | **unique `idempotency_key`** |
 | `cdi_watermarks` | `view_name:string`, `synced_through:datetime` | unique `view_name` |
+| `job_runs` | `name:string`, `first_started_at`, `last_started_at`, `last_success_at`, `last_failure_at` (datetimes), `last_error:text` | unique `name`. Written by `JobRun.record` around each `Warehouse::ExportJob` run; the warehouse page reads it (#28) |
 
 **Validations**
 
