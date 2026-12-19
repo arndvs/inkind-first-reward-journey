@@ -62,6 +62,33 @@ class PaymentsRecordTest < ActiveJob::TestCase
     assert_equal 0, BrazeDelivery.count
   end
 
+  # Two payments can both read the reward as unused before either redeems it. The redeem step must take the
+  # reward only if it is still unused at the moment of the write, and say whether it did.
+  test "redeeming a reward that another payment redeemed after it was read takes nothing and reports it" do
+    first_payment_at = Time.utc(2026, 12, 19, 18, 0, 0)
+    read_while_unused = Reward.find(@reward.id)
+    @reward.update_column(:redeemed_at, first_payment_at) # the other payment redeems it first
+
+    taken = Payments::Record.redeem_reward!(read_while_unused, Time.utc(2026, 12, 19, 18, 0, 5))
+
+    assert_equal false, taken
+    assert_equal first_payment_at, @reward.reload.redeemed_at
+  end
+
+  test "a payment whose reward was taken by another payment is refused and changes nothing" do
+    assert_no_enqueued_jobs do
+      Payments::Record.stub(:redeem_reward!, false) do
+        error = assert_raises(ActiveRecord::RecordInvalid) do
+          Payments::Record.call(user: @user, restaurant: @lantern, subtotal_cents: 6240, tip_cents: 0, use_reward: true)
+        end
+        assert_includes error.record.errors[:base], "This user has no unused referral reward"
+      end
+    end
+
+    assert_equal 0, Txn.count
+    assert_equal 0, BrazeDelivery.count
+  end
+
   test "one payment produces one purchase delivery with the reward amount" do
     Payments::Record.call(user: @user, restaurant: @lantern, subtotal_cents: 6240, tip_cents: 1200, use_reward: true)
     perform_enqueued_jobs
