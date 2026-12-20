@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 BUNDLE_TOOL = Path(__file__).resolve().parent.parent / "tools" / "braze_bundle.py"
 

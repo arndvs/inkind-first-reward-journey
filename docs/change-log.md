@@ -4,6 +4,39 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: one experiment bucket per user, owned by the warehouse (#23)
+
+### Why this change
+
+The holdout needs one number per user that both Canvases and the measurement query read the same way. Each Canvas holding out its own share caused cross-Canvas contamination. Recorded as D-29 and D-35 in the fix plan (#18, slice S5).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `test_bucket_parity`: the Python bucket matches the committed table for u_1001 to u_1010 and u_9001; the users CSV carries each user's bucket | `FileNotFoundError: ... liquid\tools\bucket.py` (2 failed) | `liquid/tools/bucket.py` computes `MD5('first-reward-v1:' || id)`, first 8 hex digits, mod 100; the bundle's `users_import.csv` gets an `experiment_bucket` column |
+
+The committed table was checked against an independent MD5 computed in PowerShell, not only against `bucket.py`.
+
+Counts: 2 new Liquid tests (187 to 189).
+
+The SQL change is not run here: it needs Snowflake, which is S13. `sql/03_checks.sql` gets two new checks, and the release script `sql/06_bucket_release.sql` runs once. The recorded results in `sql/results/` are not changed.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Liquid tests (Windows, Python 3.13) | 189 passed |
+| Snowflake (`sql/01`, `03`, `06`) | Not run here; S13 |
+
+### Files changed
+
+- Liquid: `tools/bucket.py`, `tools/braze_bundle.py`, `tests/test_bucket_parity.py`, `tests/conftest.py`
+- SQL: `sql/01_braze_view.sql`, `sql/03_checks.sql`, `sql/06_bucket_release.sql`
+- Docs: `01-data-contract.md` §1, §4, §5; `docs/decisions.md` D-35; `docs/gaps.md` G-24; this log; [verification.md](verification.md)
+
+---
+
 ## 2026-12-20: reconcile the exported keys with RAILS_DEMO (#29)
 
 ### Why this change

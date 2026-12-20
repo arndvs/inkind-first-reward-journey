@@ -46,6 +46,17 @@ checks AS (
          (SELECT LISTAGG(user_id, ',') WITHIN GROUP (ORDER BY user_id) FROM rewards
            WHERE reward_type = 'referral_welcome' AND redeemed_at IS NULL AND min_spend IS NULL)
   UNION ALL
+  SELECT 'experiment_bucket is 0 to 99 for every row', '0',
+         (SELECT COUNT_IF(PAYLOAD:experiment_bucket::INT NOT BETWEEN 0 AND 99) || '' FROM v)
+  UNION ALL
+  -- The expected buckets come from liquid/tools/bucket.py (D-29).
+  SELECT 'experiment_bucket matches bucket.py for each sample user in the view', '0',
+         (SELECT COUNT_IF(v.PAYLOAD:experiment_bucket::INT <> e.bucket) || ''
+          FROM v JOIN (VALUES ('u_1001', 91), ('u_1002', 38), ('u_1003', 47), ('u_1004', 12), ('u_1005', 78),
+                              ('u_1006', 19), ('u_1007', 80), ('u_1008', 91), ('u_1009', 51), ('u_1010', 1))
+                 AS e(external_id, bucket)
+            ON v.EXTERNAL_ID = e.external_id)
+  UNION ALL
   -- Why UPDATED_AT should use load time in production: with a last sync on Oct 20,
   -- u_1009's purchase arrived later, but its event-time UPDATED_AT is older than the sync,
   -- so an incremental sync would skip it.
