@@ -23,8 +23,8 @@ Status values: **Accepted** (in force), **Open** (answer needed), **Deferred** (
 | D-21 | Each delivery is built once and stored; retries resend the stored payload. | A rebuilt payload could differ from the one already sent, and a retry could double-count. | `rails/app/jobs/braze/track_job.rb` |
 | D-06 | The default mode is `record`. Nothing in this repo calls Braze. | No live send has been approved. The Braze trial covers rendering only. | `rails/app/lib/braze/client.rb` |
 | D-07 | `saved_restaurants` stores restaurant keys, not names. | Keys stay stable when a name changes; the message reads the current name from the Catalog. | `rails/app/lib/braze/payloads.rb` |
-| D-08 | One system owns each profile field. | Two writers race, and the profile keeps whichever arrived last. | `docs/journey-spec.md` §4 |
-| D-09 | Two Canvases: one on saves, one on browsing without saves. | Entry filters apply to every trigger in a Canvas, so a session filter on the save Canvas would also block savers. | `docs/journey-spec.md` §3 |
+| D-08 | One system owns each profile field. | Two writers race, and the profile keeps whichever arrived last. | `docs/journey-spec.md` Â§4 |
+| D-09 | Two Canvases: one on saves, one on browsing without saves. | Entry filters apply to every trigger in a Canvas, so a session filter on the save Canvas would also block savers. | `docs/journey-spec.md` Â§3 |
 | D-10 | The nearby call is not retried. | With a retry, Braze aborts the message after repeated failures instead of falling back to the Explore copy. | `liquid/blocks/logic/ik_get_nearby.liquid` |
 | D-11 | The copy always states the minimum, and a missing minimum aborts the send. | Copy that hides the minimum sets up a disappointment at checkout. | `03-message.liquid` |
 | D-12 | The reward is checked for presence before it is compared. | Comparing a missing value in Liquid can error; the abort stops rendering at once. | `03-message.liquid` |
@@ -44,6 +44,7 @@ Status values: **Accepted** (in force), **Open** (answer needed), **Deferred** (
 | D-33 | Braze Currents is brought into scope as the source for unsubscribe and push opt-out state. | Subscription state lives in Braze, not the warehouse, and Currents is the feed that exports it. This reverses the PRD's out-of-scope position and needs its own slice. | #25, #27 (S0 answer 5) |
 | D-34 | Canvas settings in the repo are desired-state JSON per Canvas, checked by a stdlib Python drift checker. Live comparison waits for a workspace with the REST API. | The trial workspace has no REST API, so the check runs on exports copied by hand. | #26 (S0 answer 6) |
 | D-35 | Existing users get `experiment_bucket` through a one-time bump of `rewards.updated_at` for referral rows, run at release (`sql/06_bucket_release.sql`). The bump is followed by a check that no row's `UPDATED_AT` is older than the release time. | Cloud Data Ingestion syncs only rows with a newer `UPDATED_AT`, and adding a payload field doesn't change it, so users who already synced would never receive a bucket. A release-time floor in the view would resend every row on every sync. | `sql/01_braze_view.sql`, `sql/06_bucket_release.sql` (#23) |
+| D-36 | Each Canvas's desired settings are a JSON file in `braze/canvases/`, and `braze/test_canvases.py` checks them against `02-journey.md`. Both files hold out buckets 0 to 9 with a filter, not a Braze split. | Canvas settings can't be reviewed from version control otherwise (G-15). The filter is the only holdout that both Canvases can apply the same way (D-29). | `braze/canvases/`, `braze/test_canvases.py` (#24) |
 
 ## Deferred
 
