@@ -128,5 +128,4 @@ class SnowflakeClientTest < ActiveSupport::TestCase
     assert_requested :post, STATEMENTS, headers: { "Authorization" => "Bearer token-1" }, times: 1
     assert_requested :post, STATEMENTS, headers: { "Authorization" => "Bearer token-2" }, times: 1
   end
-
 end

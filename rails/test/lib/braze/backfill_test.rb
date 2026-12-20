@@ -105,5 +105,4 @@ class BrazeBackfillTest < ActiveSupport::TestCase
     assert_equal 2, sent_external_ids(client.payloads).size
     assert_not_nil BackfillCheckpoint.find_by!(name: Braze::Backfill::NAME).finished_at
   end
-
 end

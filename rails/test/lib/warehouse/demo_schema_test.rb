@@ -34,5 +34,4 @@ class WarehouseDemoSchemaTest < ActiveSupport::TestCase
 
     assert_equal [ "INSERT INTO t VALUES ('a; b -- c')", "SELECT 1" ], Warehouse::DemoSchema.statements(text)
   end
-
 end
