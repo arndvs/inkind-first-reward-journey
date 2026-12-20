@@ -4,6 +4,26 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: docs audit refresh and the backfill rake task
+
+### Why this change
+
+The docs audit found the docs out of date with the code: stale test counts, a false CI claim, the Canvas bucket filter described as 10 to 99, missing routes and files, and G-07 marked Done with no way to run the backfill. This entry records the backfill task; the doc edits are in the same branch.
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `backfill_test`: the rake task runs the backfill and prints the checkpoint | `RuntimeError: Don't know how to build task 'braze:backfill'` | `rails/lib/tasks/braze.rake` runs `Braze::Backfill.new.run` and prints the finish time |
+
+Counts: 1 new Rails test. Rails: 189 to 190 runs.
+
+### Left open
+
+- The backfill task has no live Braze run (the trial expired).
+- The trial-only bundle code is removed in a later commit on this branch.
+
+---
 ## 2026-12-20: codebase audit round two (S1, S2, S3)
 
 ### Why this change

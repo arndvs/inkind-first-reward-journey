@@ -105,4 +105,19 @@ class BrazeBackfillTest < ActiveSupport::TestCase
     assert_equal 2, sent_external_ids(client.payloads).size
     assert_not_nil BackfillCheckpoint.find_by!(name: Braze::Backfill::NAME).finished_at
   end
+
+  test "the rake task runs the backfill and prints the checkpoint" do
+    require "rake"
+    Rails.application.load_tasks
+    checkpoint = BackfillCheckpoint.create!(name: Braze::Backfill::NAME, finished_at: Time.current)
+    ran = false
+    fake = Object.new
+    fake.define_singleton_method(:run) { ran = true; checkpoint }
+    Braze::Backfill.stub(:new, ->(**) { fake }) do
+      Rake::Task["braze:backfill"].reenable
+      assert_output(/saved_restaurants backfill finished/) { Rake::Task["braze:backfill"].invoke }
+    end
+
+    assert ran, "the task did not run Braze::Backfill"
+  end
 end
