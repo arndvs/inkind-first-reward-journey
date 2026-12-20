@@ -1,0 +1,25 @@
+{
+  "canvas": "first_reward_saved",
+  "entry": {
+    "trigger": {"type": "event", "name": "restaurant_saved"}
+  },
+  "filters": [
+    {"attribute": "first_reward_amount", "operator": "greater_than", "value": 0},
+    {"attribute": "first_transaction_at", "operator": "is_blank"},
+    {"attribute": "experiment_bucket", "operator": "greater_than_or_equal", "value": 10}
+  ],
+  "send_settings": {
+    "audience": "subscribed_or_opted_in",
+    "per_channel": true
+  },
+  "steps": [
+    {"id": "wait_for_dinner_time", "type": "delay", "until": {"time": "16:30", "timezone": "user_local"}},
+    {"id": "first_nudge", "type": "message", "channel": "push_if_enabled_else_email", "content": "saved_restaurant"},
+    {"id": "purchase_within_3_days", "type": "action_path", "condition": {"event": "purchase", "within_days": 3}},
+    {"id": "wait_for_friday", "type": "delay", "until": {"weekday": "friday", "time": "16:30", "timezone": "user_local"}},
+    {"id": "follow_up", "type": "message", "channel": "other_channel_if_allowed_else_same", "content": "three_spots_near_you"}
+  ],
+  "conversion": {"event": "purchase", "window_days": 14},
+  "re_entry": {"limit": "once_every_30_days"},
+  "exit": {"criteria": ["purchase"]}
+}

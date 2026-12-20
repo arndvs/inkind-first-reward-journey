@@ -2,9 +2,9 @@ name: Liquid tests
 
 on:
   push:
-    paths: ["liquid/**", "03-message.liquid", ".github/workflows/liquid-tests.yml"]
+    paths: ["liquid/**", "braze/**", "03-message.liquid", ".github/workflows/liquid-tests.yml"]
   pull_request:
-    paths: ["liquid/**", "03-message.liquid", ".github/workflows/liquid-tests.yml"]
+    paths: ["liquid/**", "braze/**", "03-message.liquid", ".github/workflows/liquid-tests.yml"]
 
 jobs:
   test:
@@ -16,3 +16,4 @@ jobs:
           python-version: "3.12"
       - run: pip install -r liquid/requirements.txt
       - run: python -m pytest liquid/tests -v
+      - run: python -m pytest braze -q

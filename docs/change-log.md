@@ -4,6 +4,36 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: Canvas desired state with a bucket holdout, no control split (#24)
+
+### Why this change
+
+Each Canvas held out 10% with its own Braze split, so the same person could be held out in one Canvas and messaged in the other. The desired settings were in the docs only. Recorded as D-29 and D-36 in the fix plan (#18, slice S6).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `braze/test_canvases.py`: each Canvas has every field the journey spec lists; both filter out buckets 0 to 9; neither has a control split; the conversion window is 14 days | `FileNotFoundError` for `braze/canvases/first_reward_saved.json` and `first_reward_browsing.json` (4 failed) | The two desired-state JSON files, with the `experiment_bucket >= 10` filter and no split; the Liquid workflow runs `braze` tests and its paths include `braze/**` |
+
+Counts: 4 new tests in `braze/` (no earlier suite covered it).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `python -m pytest braze -q` (Windows, Python 3.13) | 4 passed |
+| Liquid tests | 189 passed (unchanged) |
+| Braze Canvases | Live settings not checked here; S13 |
+
+### Files changed
+
+- `braze/canvases/first_reward_saved.json`, `braze/canvases/first_reward_browsing.json`, `braze/test_canvases.py`
+- `.github/workflows/liquid-tests.yml`
+- Docs: `02-journey.md` (diagram, Canvas tables, rationale), `docs/journey-spec.md` §3 and §4, `README.md`, `docs/decisions.md` D-36, `docs/verification.md`, this log
+
+---
+
 ## 2026-12-20: one experiment bucket per user, owned by the warehouse (#23)
 
 ### Why this change
