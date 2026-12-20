@@ -13,7 +13,7 @@ Users enter when they show intent but have never paid and still have their refer
 | Send settings | Subscribed or opted-in, per channel |
 | Conversion event | Makes Purchase within 14 days |
 | Re-entry | Once every 30 days at most |
-| Holdout | Buckets 0 to 9 (10%) never enter the Canvas, set by the warehouse's `experiment_bucket` (D-29). A re-entering user stays in the same bucket |
+| Holdout | Buckets 0 to 9 (10%) never enter the Canvas, set by the warehouse's `experiment_bucket` (D-29). The entry filter is the current ramp step (buckets 10 to 19 at step 1; see the Launch ramp in `04-qa-and-measurement.md`). A re-entering user stays in the same bucket |
 | Exit criteria | Makes any purchase |
 
 ### The same audience in the warehouse
@@ -38,7 +38,7 @@ This counts everyone who matches the entry filters. The save is the trigger, so 
 
 ```mermaid
 flowchart TD
-    A(["Entry<br/>saves a restaurant<br/>reward unused, bucket 10 to 99"]) --> C["Delay<br/>until 4:30 PM user's local time"]
+    A(["Entry<br/>saves a restaurant<br/>reward unused, bucket 10 to 19 at ramp step 1"]) --> C["Delay<br/>until 4:30 PM user's local time"]
     C --> D{"Audience Path<br/>Push Enabled?"}
     D -->|"yes"| E["Push<br/>Your $25 toward a $50+ meal<br/>at the restaurant you saved"]
     D -->|"no"| F["Email<br/>same message"]
@@ -83,7 +83,7 @@ A new user who opens the app three times in their first two weeks but never save
 | Send settings | Subscribed or opted-in, per channel |
 | Conversion event | Makes Purchase within 14 days |
 | Re-entry | Once |
-| Holdout | Buckets 0 to 9, as in the main Canvas (D-29) |
+| Holdout | Buckets 0 to 9, as in the main Canvas (D-29); the entry filter is the current ramp step (10 to 19 at step 1) |
 | Exit criteria | Makes any purchase, or performs `restaurant_saved` (the main Canvas takes over) |
 
 The flow is the main Canvas without the saved-restaurant branch: delay to 4:30 PM local, push if enabled, otherwise email, one follow-up on the next Friday if they haven't bought within three days. The same template sends the nearby-picks copy, because these users have no saved restaurant. Users who don't meet the filters never enter, so nothing counts against their re-entry until their third session.

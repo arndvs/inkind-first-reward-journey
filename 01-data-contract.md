@@ -12,9 +12,9 @@ The journey needs browse intent, the referral reward, and purchase state on the 
 | `first_reward_display` | Custom attribute (string, e.g. "25" or "12.50") | Warehouse → Cloud Data Ingestion | Message copy, so Liquid never formats currency |
 | `first_reward_min_spend` | Custom attribute (number, e.g. 50) | Warehouse → Cloud Data Ingestion | Message copy: the minimum the reward needs |
 | `first_transaction_at` | Custom attribute (time) | Warehouse → Cloud Data Ingestion | Entry filter (blank = never paid) |
-| `experiment_bucket` | Custom attribute (number, 0 to 99) | Warehouse → Cloud Data Ingestion | Holdout: buckets 0 to 9 never enter either Canvas (D-29) |
+| `experiment_bucket` | Custom attribute (number, 0 to 99) | Warehouse → Cloud Data Ingestion | Holdout: buckets 0 to 9 never enter either Canvas (D-29). The entry filter is the current ramp step (10 to 19 at step 1; see the Launch ramp in `04-qa-and-measurement.md`) |
 | `saved_restaurants` | Custom attribute (array of restaurant IDs) | Rails backend → `/users/track` | Message personalization |
-| `restaurants` | Catalog (`id`, `name`, `location_id`, `cuisine`, `price`, `rating`, `cashback_pct`, `image_url`, `thumb_url`, `description`) | Rails backend → Catalogs API | Restaurant names, links, and cards in the message |
+| `restaurants` | Catalog (`id`, `name`, `location_id`, `cuisine`, `price`, `rating`, `cashback_pct`, `image_url`, `thumb_url`, `description`) | Braze Catalog, loaded by hand (no Catalogs API code in `rails/`) | Restaurant names, links, and cards in the message |
 | `restaurant_saved` | Custom event (`restaurant_id`, `cuisine`) | App SDK or Rails backend → `/users/track` | Entry trigger; exits the browsing Canvas |
 | `restaurant_unsaved` | Custom event (`restaurant_id`) | Rails backend → `/users/track` | Removes the restaurant from `saved_restaurants`. Sent with the remaining list |
 | `restaurant_viewed` | Custom event (`restaurant_id`) | App SDK or Rails backend → `/users/track` | Intent signal |
@@ -31,7 +31,7 @@ The journey needs browse intent, the referral reward, and purchase state on the 
 | `first_reward_display` | String | Shows "12.50" as text. Braze guessed Number from the values; it was set to String in the import mapping before importing, and the preview shows $12.50. |
 | `first_reward_min_spend` | Number | Used in the copy as a whole number |
 | `first_transaction_at` | Time | Used for the "never paid" filter |
-| `experiment_bucket` | Number | Entry filter `experiment_bucket >= 10`; Braze would guess Number from the values, so it is set here on purpose |
+| `experiment_bucket` | Number | Entry filter `experiment_bucket >= 10` and `<= 19` at ramp step 1; Braze would guess Number from the values, so it is set here on purpose |
 | `saved_restaurants` | Array | A list of restaurant IDs. CSV import can't set it |
 
 Arrays arrive only through `/users/track` or the warehouse sync (Cloud Data Ingestion), not through CSV import. The `restaurants` Catalog imports every column as String unless the type is set during import, so set numeric columns (`rating`, `cashback_pct`) on purpose.
@@ -175,5 +175,5 @@ In production, `UPDATED_AT` should come from when the row was loaded or changed,
 | `experiment_bucket` is computed and owned by the warehouse only; Rails never writes it | One bucket per user keeps the holdout the same in both Canvases and in the measurement query (D-29) |
 | Send attributes only when they change (`UPDATED_AT` for the warehouse, change detection for the backend) | Avoids wasted data points and keeps the profile accurate |
 | Limit each `/users/track` request to Braze's 75-object limit. The validator enforces it (`rails/app/lib/braze/validator.rb`). Batching is not built: each delivery is one request | Keeps requests within Braze's limit; batching is a planned change (`docs/gaps.md`, G-07) |
-| Backend records each event ID it has sent | Braze doesn't dedupe custom events or purchases, so a retried job would double-count a save or a purchase unless the backend prevents it |
-| Reconcile nightly against the warehouse | Catches users whose events silently failed to sync |
+| Backend records each event ID it has sent, in the outbox (`braze_deliveries`, unique `idempotency_key`) | Braze doesn't dedupe custom events or purchases, so a retried job would double-count a save or a purchase unless the backend prevents it |
+| Reconcile against the warehouse by hand (`bin/rails warehouse:reconcile` or the warehouse page; no schedule) | Catches users whose events silently failed to sync |

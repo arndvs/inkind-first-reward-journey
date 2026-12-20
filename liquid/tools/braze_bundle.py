@@ -50,56 +50,6 @@ def build_email_body(out):
     (out / "email_body.liquid").write_text(rewrite_assets(source.read_text(encoding="utf-8")) + "\n", encoding="utf-8")
 
 
-# A Braze trial workspace allows eight Content Blocks. The first eight (config, logic and layout) stay as
-# includes; the visible blocks after them are written inline, so the trial email uses only those eight.
-TRIAL_INCLUDE_LIMIT = 8
-INCLUDE_PATTERN = r"\{\{content_blocks\.\$\{(\w+)\}\}\}"
-
-
-def build_trial_body(out):
-    """Writes email_body_trial.liquid: the email with blocks past the trial limit inlined."""
-    import re
-
-    source = (MESSAGES_DIR / "first_reward.email.liquid").read_text(encoding="utf-8")
-    files = {p.stem: p for p in BLOCKS_DIR.glob("*/*.liquid")}
-    ordered = sorted(files, key=lambda name: (LAYER_ORDER.index(files[name].parent.name), files[name].name))
-    keep = set(ordered[:TRIAL_INCLUDE_LIMIT])
-
-    def block_body(name):
-        # Everything after the header comment, exactly as written. Braze strips the comment itself.
-        return files[name].read_text(encoding="utf-8").split("{%- endcomment -%}", 1)[1]
-
-    # Inlining a block can bring in its own includes, so inline those too, unless they are among the eight.
-    def inline(text, depth=0):
-        if depth > 10:
-            raise RuntimeError("Content Blocks nested more than 10 deep")
-
-        def replace(match):
-            name = match.group(1)
-            if name in keep:
-                return match.group(0)
-            return inline(block_body(name), depth + 1)
-
-        return re.sub(INCLUDE_PATTERN, replace, text)
-
-    text = inline(source)
-    # The trial workspace has no preference center, so its link goes to the Explore page instead.
-    text = re.sub(r"\{\{preference_center\.\$\{\w+\}\}\}", "{{ explore_url }}", text)
-    (out / "email_body_trial.liquid").write_text(rewrite_assets(text) + "\n", encoding="utf-8")
-
-
-TRIAL_NEARBY_STUB = """{%- comment -%}
-  ik_get_nearby, trial stub. Connected Content is blocked in the Braze trial workspace, even inside a
-  Liquid comment, so this version makes no call. nearby stays empty, and the message shows the Explore button.
-  The live block is 03_ik_get_nearby.liquid; use it only in a workspace that allows Connected Content.
-{%- endcomment -%}
-"""
-
-
-def build_trial_stub(out):
-    (out / "blocks" / "03_ik_get_nearby.trial.liquid").write_text(TRIAL_NEARBY_STUB, encoding="utf-8")
-
-
 CATALOG_FIELDS = ["name", "location_id", "cuisine", "price", "rating", "cashback_pct",
                   "image_url", "thumb_url", "description"]
 
@@ -203,12 +153,11 @@ Never launch a campaign or Canvas in the Live workspace. Preview, and send tests
 1. **Create the Catalog** `restaurants` from `restaurants.csv`. Keep the file's name as the Catalog name. The name can't be changed after launch.
 2. **Import users** from `users_import.csv`. In Column mapping, set `first_reward_display` to **String**, and leave the rest as detected. Braze guesses Number otherwise, and `12.50` would show as `12.5`.
 3. **Data Settings:** add `saved_restaurants` as an **Array**. CSV import can't set arrays, so this only creates the attribute.
-4. **Create the Content Blocks** from `blocks/`. Name each block as the file name without its number (`01_ik_brand.liquid` becomes `ik_brand`). Use `03_ik_get_nearby.trial.liquid` for `ik_get_nearby`, not the live file, because Connected Content is blocked in the trial. Blocks that read a custom attribute can't be saved until that attribute exists, so do step 2 and 3 first.
-5. **Create the email** from `email_body_trial.liquid`, which uses at most eight Content Blocks. Set the subject to `{{content_blocks.${ik_get_reward}}}Your {{ offer }} is waiting`. The preference link is replaced with the Explore link, because the trial has no preference center. Don't launch it.
+4. **Create the Content Blocks** from `blocks/`. Name each block as the file name without its number (`01_ik_brand.liquid` becomes `ik_brand`). Blocks that read a custom attribute can't be saved until that attribute exists, so do step 2 and 3 first.
+5. **Create the email** from `email_body.liquid`. Set the subject to `{{content_blocks.${ik_get_reward}}}Your {{ offer }} is waiting`. Don't launch it.
 6. **Preview** with "Select existing user": u_1001, u_1003, u_1002, u_1005, u_1008 and u_9001, against `PREVIEW_CASES.md`. Then the saved-restaurant card with the pinned lookup. Record anything that differs.
 7. **Keep "Auto-approve actions" off** in the BrazeAI Operator panel.
 
-**Trial limits.** A trial workspace allows 8 Content Blocks (so use the trial body), blocks Connected Content even inside a Liquid comment (so use the trial stub), has no REST API, and has no preference center. The full body and the live blocks are for a workspace without these limits.
 """
 
 
@@ -224,8 +173,6 @@ def main(out=OUT):
     out.mkdir(parents=True)
     count = build_blocks(out)
     build_email_body(out)
-    build_trial_body(out)
-    build_trial_stub(out)
     build_catalog(out)
     build_users(out)
     build_guides(out)

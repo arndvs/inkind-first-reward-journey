@@ -12,6 +12,10 @@ In a Snowflake worksheet (a free trial works), run the files in order:
 | `01_braze_view.sql` | Creates the view from `01-data-contract.md` and shows the rows Braze would read |
 | `02_audience_checks.sql` | Runs the warehouse spot checks for both Canvases in `02-journey.md` |
 | `03_checks.sql` | Prints one row per check; every row should say PASS |
+| `04_measurement.sql` | Measurement for matured entrants (14 full days), holdout vs treatment, and the guardrail query (commented until a Currents table exists, D-33). Run `05` first |
+| `05_measurement_sample.sql` | Builds the `INKIND_POC.MEASUREMENT_DEMO` fixture for `04` |
+| `06_bucket_release.sql` | Run once at release: gives every referred user a newer `UPDATED_AT` so the new `experiment_bucket` reaches every profile (D-35) |
+| `10_rails_demo_schema.sql` | Clones `FIRST_REWARD` into `RAILS_DEMO` for the Rails app, adds `event_key`, and creates the Braze view from the same definition as `01` |
 
 Run in Snowflake on 2026-11-01: 11/11 PASS ([results](results/03_checks_2026-11-01.csv), [screenshot](results/03_checks_2026-11-01.png)).
 

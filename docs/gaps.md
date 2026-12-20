@@ -20,7 +20,7 @@ Priority: **P1** blocks launch or a business decision. **P2** should land before
 |---|---|---|---|---|---|
 | G-06 | `search_performed` is listed in the contract but nothing produces it. | `01-data-contract.md` §1; no producer in `rails/`. | A documented signal that does not exist. | Marked **deferred** in `01-data-contract.md`. | Done (D-17) |
 | G-07 | The contract promised batching of `/users/track`. | `01-data-contract.md` §5. | A reader would expect batched requests. | Sync rules now say what the validator enforces and that batching is not built. The backfill path (S12) sends paced batches of 75 with checkpoints, so it is done; the live run is unverified (http mode, no Braze access). | Done for the backfill; live run and batching enhancement open (D-18) |
-| G-08 | Timing and audience rules exist only in the Braze UI. | `docs/journey-spec.md` §4 marks each as Designed. | Nothing in the repo proves the 4:30 PM, 3-day, Friday, 14-day, 30-day, or 10% rules are set. | Export or screenshot each Canvas step into a reviewed file, then check the values against §4. | Open |
+| G-08 | Timing and audience rules exist only in the Braze UI. | `docs/journey-spec.md` §4 marks each as Designed. | Nothing in the repo proves the 4:30 PM, 3-day, Friday, 14-day, 30-day, or 10% rules are set. | Export or screenshot each Canvas step into a reviewed file, then check the values against §4. The desired state is in `braze/canvases/` and the drift check compares the fields the export carries; live verification needs Braze access. | Partly done |
 | G-09 | The push has no destination in the repo. | `03-message.liquid`; `liquid/messages/first_reward.push.liquid`. | The push's tap target is set in Braze's composer and is not reviewable. | Write the deep link into `docs/journey-spec.md` §5 and into the push template. | Open |
 | G-10 | The saved email has no trust element. | `liquid/blocks/sections/` (no testimonial, press, or partner block). | Lower confidence for a first-time reader. | Add one partner or review line, or record why it is omitted. | Open |
 | G-11 | Users cannot change or remove what they create. | Same as G-01 and G-02; the operator console has no update or destroy route. | Corrections need a developer. | Saved restaurants done (G-01); transactions still open (G-02); add an operator correction path. | Partly done |
@@ -50,5 +50,5 @@ Priority: **P1** blocks launch or a business decision. **P2** should land before
 ## Summary
 
 - P1 (5): 1 done (G-01); 1 open (G-02); 3 waiting on decisions (G-03 with D-01, G-04 with D-02, G-05 with D-14).
-- P2 (16): 5 done (G-06, G-07 doc, G-12, G-22, G-23); 9 open (G-08, G-09, G-10, G-13, G-20, G-21, G-24, G-25, G-26); 2 partly done (G-11, G-14).
+- P2 (16): 5 done (G-06, G-07 doc, G-12, G-22, G-23); 8 open (G-09, G-10, G-13, G-20, G-21, G-24, G-25, G-26); 3 partly done (G-08, G-11, G-14).
 - P3 (6): 4 open (G-16, G-17, G-27, G-28); 2 done (G-18, G-19).

@@ -19,14 +19,14 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 ## What it does
 
 - **Starts on a save.** Saving a restaurant enters the user into a Braze Canvas. The message goes out at 4:30 PM local time, with one follow-up three days later if the reward is still unused.
-- **Holds back a control group.** 10% of users (warehouse buckets 0 to 9) never enter either Canvas, so the journey can be measured against doing nothing. A second Canvas covers new users who browse without saving.
+- **Holds back a control group.** Users in warehouse buckets 0 to 9 (10%) never enter either Canvas, so the journey can be measured against doing nothing. The entry filter starts at the first ramp step (buckets 10 to 19) and widens per the Launch ramp in [04-qa-and-measurement.md](./04-qa-and-measurement.md). A second Canvas covers new users who browse without saving.
 - **Stops itself when the data is wrong.** The Liquid checks the reward before anything renders and calls `abort_message` when it's missing, zero, or has no minimum spend. The optional nearby-restaurants lookup falls back quietly instead of failing the send.
 - **Clears the reward when it's used.** A Rails app saves the payment and the reward change in one transaction, then queues the Braze event through an outbox, so a retry never sends it twice.
 - **Keeps each field with one owner.** Events that start or end the journey go to Braze in real time through `/users/track`. Values computed in Snowflake go through Cloud Data Ingestion, which only syncs rows with a newer `UPDATED_AT`.
 
 ## Results
 
-- **184 Liquid tests** and **146 Rails tests** pass in CI, plus Brakeman and RuboCop. Liquid tests include parity between the push and the email.
+- **165 Liquid tests**, **11 Braze Canvas tests** and **190 Rails tests** pass in CI, plus Brakeman and RuboCop. Liquid tests include parity between the push and the email.
 - **11 of 11 SQL checks** pass in a clean Snowflake account.
 - **Braze trial previews matched the tests**, including all three abort cases.
 - **No live results.** Nothing here has sent a real message. The planned measure is first-reward use within 14 days, compared with the control group.
@@ -45,7 +45,7 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 
    [![Watch a payment flow from Rails to Snowflake](sql/rails-video-thumbnail.jpg)](https://youtu.be/ZBk5Az8jVrs)
 
-## What the Braze trial taught me
+## What the Braze trial taught me (expired 2026-12-20; historical)
 
 Loading the setup into a trial workspace by hand turned up limits the docs don't make obvious:
 
@@ -55,11 +55,11 @@ Loading the setup into a trial workspace by hand turned up limits the docs don't
 - **`:retry` aborts the message after five failed attempts**, so the optional nearby call doesn't use it. Retry only what the message can't do without.
 - **The trial caps Content Blocks**, so the 17 blocks were cut to 8 for the trial.
 
-Details in [`liquid/README.md`](./liquid/README.md#braze-trial-results).
+Details in [`liquid/README.md`](./liquid/README.md#braze-trial-results). The trial workspace expired on 2026-12-20; this section is kept as history.
 
 ## How it was built
 
-In about a week, with AI agents drafting and tests deciding what shipped. Each change started as a ticket and a failing test, ran through CI, and got my review before merging. An independent audit pass found issues that I checked by hand; five were real and are fixed. The steps for one change, from gap to merge, are in [`docs/change-log.md`](./docs/change-log.md).
+In about a week, with AI agents drafting and tests deciding what shipped. Each change started as a ticket and a failing test, ran through CI, and got my review before merging. Two independent audit rounds found issues that I checked by hand; the real ones are fixed (round two in PR #51). The steps for one change, from gap to merge, are in [`docs/change-log.md`](./docs/change-log.md).
 
 ---
 
@@ -76,6 +76,9 @@ In about a week, with AI agents drafting and tests deciding what shipped. Each c
 | [`liquid/`](./liquid/) | `03` split into reusable Braze Content Blocks: design tokens, shared logic for push and email, then elements, components, and sections. Includes a component gallery and render tests for the QA cases |
 | [`rails/`](./rails/) | The backend half of the data contract. It builds the `/users/track` events in `01` once per action (recorded, not sent), exports rows to Snowflake with their load time, and previews what Cloud Data Ingestion would sync |
 | [`docs/`](./docs/README.md) | How the journey is designed, the current spec, decisions made and still open, and the gap register |
+| [`braze/`](./braze/README.md) | The two Canvases as desired-state JSON, the drift check against a Braze export, and the ramp bucket range |
+| [`scripts/`](./scripts/) | The secret scan that CI runs, and its tests |
+| [`.github/workflows/`](./.github/workflows/) | CI: Liquid and Braze tests, Rails tests with Brakeman and RuboCop, secret scan |
 
 With only a few minutes, start with the "Who can receive it" checks in [`04-qa-and-measurement.md`](./04-qa-and-measurement.md). They decide who can get a message before anything sends.
 
@@ -85,7 +88,10 @@ With only a few minutes, start with the "Who can receive it" checks in [`04-qa-a
 # Liquid: blocks, messages, push/email parity
 cd liquid && pip install -r requirements.txt && python -m pytest tests -q
 
-# Rails: tests, RuboCop, Brakeman (the same script CI runs)
+# Braze: Canvas desired state and drift check
+python -m pytest braze -q
+
+# Rails: tests, RuboCop, Brakeman, bundler-audit, importmap audit, seeds (CI runs the first three)
 cd rails && bin/ci
 ```
 

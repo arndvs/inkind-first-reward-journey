@@ -60,7 +60,7 @@ flowchart TD
     A(["Referral sign-up"]) --> B["Browse and search<br/>(app, outside repo)"]
     B --> C(["Save restaurant<br/>restaurant_saved"])
     C --> D["Canvas A entry<br/>reward unused, never paid"]
-    D -->|"buckets 10 to 99"| F["Wait to 4:30 PM local"]
+    D -->|"buckets 10 to 19 at ramp step 1"| F["Wait to 4:30 PM local"]
     F --> G{"Push enabled?"}
     G -->|"yes"| H["Push: saved-restaurant copy"]
     G -->|"no"| I["Email: same copy"]
@@ -71,7 +71,7 @@ flowchart TD
     K --> L["Follow-up on the other channel<br/>or the same channel"]
     L --> X3(["Exit: eligible again after 30 days"])
     B2(["Browse 3 sessions, nothing saved"]) --> D2["Canvas B entry"]
-    D2 -->|"buckets 10 to 99"| F
+    D2 -->|"buckets 10 to 19 at ramp step 1"| F
 ```
 
 **Canvas A** starts on a save. **Canvas B** starts on sessions, and applies only to users who have not saved anything. Any purchase exits either Canvas. A `restaurant_saved` event moves a Canvas B user into Canvas A.
@@ -109,7 +109,7 @@ Status: **Built** means the repo enforces it and a check covers it. **Designed**
 | Follow-up 3 days later, next Friday 4:30 PM | Delay step | Braze Canvas | Not checked here | Designed (G-08) |
 | Conversion window 14 days | Braze conversion setting | Braze Canvas | Not checked here | Designed (G-08) |
 | Re-entry once every 30 days | Braze entry setting | Braze Canvas | Not checked here | Designed (G-08) |
-| Buckets 0 to 9 never enter either Canvas | `experiment_bucket` filter in both desired-state files | `braze/canvases/*.json` | `braze/test_canvases.py` (desired state only; live check in S13) | Designed (G-08) |
+| Buckets 0 to 9 never enter either Canvas; the entry filter is the current ramp step (10 to 19 at step 1) | `experiment_bucket` filter in both desired-state files | `braze/canvases/*.json` | `braze/test_canvases.py` (desired state only; live check needs Braze access) | Designed (G-08) |
 | Audience: unused reward, never paid | Braze filters | Braze + `sql/02_audience_checks.sql` | Count compared by hand | Designed |
 
 ## 5. Screen contract
@@ -139,7 +139,7 @@ Featured only while the profile still lists the restaurant, or when the profile 
 ### Console (operator)
 
 - **Shows:** user list (reward state, saves, paid, delivery count); user detail (payments, outbox); warehouse export status and CDI preview.
-- **Can do:** record a payment; resend a delivery; export to Snowflake; mark CDI synced.
+- **Can do:** record a payment; resend a delivery; export to Snowflake; reconcile against the warehouse; mark CDI synced.
 - **Goes to:** between users, deliveries, warehouse, and background jobs.
 - **Scope:** internal. Not part of any demonstration of the customer experience.
 
