@@ -17,7 +17,7 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 ## What it does
 
 - **Starts on a save.** Saving a restaurant enters the user into a Braze Canvas. The message goes out at 4:30 PM local time, with one follow-up three days later if the reward is still unused.
-- **Holds back a control group.** 10% of entrants get nothing, so the journey can be measured against doing nothing. A second Canvas covers new users who browse without saving.
+- **Holds back a control group.** 10% of users (warehouse buckets 0 to 9) never enter either Canvas, so the journey can be measured against doing nothing. A second Canvas covers new users who browse without saving.
 - **Stops itself when the data is wrong.** The Liquid checks the reward before anything renders and calls `abort_message` when it's missing, zero, or has no minimum spend. The optional nearby-restaurants lookup falls back quietly instead of failing the send.
 - **Clears the reward when it's used.** A Rails app saves the payment and the reward change in one transaction, then queues the Braze event through an outbox, so a retry never sends it twice.
 - **Keeps each field with one owner.** Events that start or end the journey go to Braze in real time through `/users/track`. Values computed in Snowflake go through Cloud Data Ingestion, which only syncs rows with a newer `UPDATED_AT`.
