@@ -128,4 +128,18 @@ class SnowflakeClientTest < ActiveSupport::TestCase
     assert_requested :post, STATEMENTS, headers: { "Authorization" => "Bearer token-1" }, times: 1
     assert_requested :post, STATEMENTS, headers: { "Authorization" => "Bearer token-2" }, times: 1
   end
+
+  test "a response that is not JSON raises with the body instead of an empty result" do
+    stub_request(:post, STATEMENTS).to_return(status: 200, body: "<html>proxy</html>")
+
+    error = assert_raises(Snowflake::Error) { client.query("SELECT 1") }
+
+    assert_includes error.message, "<html>proxy</html>"
+  end
+
+  test "a blank response raises instead of an empty result" do
+    stub_request(:post, STATEMENTS).to_return(status: 200, body: "")
+
+    assert_raises(Snowflake::Error) { client.query("SELECT 1") }
+  end
 end

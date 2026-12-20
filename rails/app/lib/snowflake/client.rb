@@ -88,9 +88,9 @@ module Snowflake
     end
 
     def parse(raw)
-      raw.blank? ? {} : JSON.parse(raw)
+      JSON.parse(raw)
     rescue JSON::ParserError
-      {}
+      raise Error, "Snowflake returned a body that is not JSON: #{raw}"
     end
 
     def connection
