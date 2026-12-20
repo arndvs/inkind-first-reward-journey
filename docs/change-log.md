@@ -4,7 +4,39 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
-## 2026-12-20: backfill saved restaurants in paced, resumable batches (#30)
+## 2026-12-20: measurement of matured entrants, with a fixture and checks (#25)
+
+### Why this change
+
+The journey's primary metric (purchase within 14 days, treatment vs holdout) had no query in the repo. Entries that were not yet 14 days old would also drag the rate down. Recorded as D-39 in the fix plan (#18, slice S7).
+
+### Red and green
+
+The checks are SQL and need Snowflake to run, which this environment doesn't have, so no red run was possible here. The expected values were worked out by hand from the fixture before the query was written; they are the red side. The owner runs them in S13.
+
+| Check (`sql/04` bottom) | Expected (hand-computed) | Why |
+|---|---|---|
+| Matured entrants | 6 | 8 entrants, 2 in the 16 Nov week, which is not 14 days old at 20 Nov |
+| Pending entrants | 2 | the 16 Nov week |
+| Immature week in matured rates | 0 | the exclusion |
+| Treatment conversion | 0.6667 | 2 of 3 |
+| Holdout conversion | 0.3333 | 1 of 3; the purchase on day 22 does not count |
+| Lift | 0.3333 | unrounded rates, so the rounded values don't add an error |
+| Users in both groups | 0 | one bucket per user |
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Snowflake: `sql/05` then `sql/04` | Not run here; S13 |
+| Repo suites | Unchanged (no code change) |
+
+### Files changed
+
+- `sql/05_measurement_sample.sql`, `sql/04_measurement.sql`
+- Docs: `04-qa-and-measurement.md` §3, `docs/decisions.md` D-39, this log, `docs/verification.md`
+
+---## 2026-12-20: backfill saved restaurants in paced, resumable batches (#30)
 
 ### Why this change
 

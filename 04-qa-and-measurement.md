@@ -1,4 +1,4 @@
-# 04 — QA, Shipping, and Measurement
+# 04 â€” QA, Shipping, and Measurement
 
 Success is a higher first-purchase rate within 14 days of entry than the 10% control group.
 
@@ -49,7 +49,13 @@ Success is a higher first-purchase rate within 14 days of entry than the 10% con
 | First meals under $50 (converted, reward still unused) | Secondary |
 | Days from signup to first purchase | Secondary |
 | Results by signup-week cohort, journey vs. control | Secondary |
-| Unsubscribes and push opt-outs | Guardrail |
+| Unsubscribes and push opt-outs | Guardrail (not runnable yet; see below) |
+
+**Query and maturity rule.** `sql/04_measurement.sql` computes the primary metric. Holdout and treatment come from `experiment_bucket` (buckets 0 to 9 are the holdout, D-29). An entry is the first `restaurant_saved` while the referral reward is unused and before any purchase. An entry counts toward rates only once 14 full days have passed since it (`DATEADD(DAY, 14, entry_at) <= AS_OF`), which is the conversion window. Younger entries are listed as pending. `AS_OF` is set at the top of the file; set it to the report date.
+
+**Fixture.** `sql/05_measurement_sample.sql` builds `INKIND_POC.MEASUREMENT_DEMO` and clears the copy's sample rows, so the hand-computed checks at the bottom of `sql/04` cover only the fixture's eight entrants.
+
+**Guardrails are not runnable yet.** Unsubscribes and push opt-outs need Braze Currents (D-33), and Braze access has expired (#42). The guardrail query is written in `sql/04` as a comment against the expected table, and it stays commented until that table is loaded.
 
 ---
 

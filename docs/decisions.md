@@ -55,3 +55,4 @@ Status values: **Accepted** (in force), **Open** (answer needed), **Deferred** (
 | D-18 | Batching `/users/track` requests | Volume is one object per action in this version; the 75-object limit is enforced. | Volume approaches Braze's rate limits. |
 | D-19 | Operator authentication on the console | The console runs locally with fictional data. | Before the console is reachable outside a developer machine. |
 | D-20 | Reconcile job and saved-restaurant backfill | Needed before a real launch, not for the proof of concept. | Before production data is loaded. |
+|
