@@ -4,6 +4,34 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: drift check between the desired Canvas and an export (#26)
+
+### Why this change
+
+The desired Canvas in `braze/canvases/` could drift from what Braze runs, with nothing to say so. The export shape (`GET /canvas/details`) carries the entry event, the entry filters, the custom exit events and the steps, so the check compares those. Recorded as D-38 in the fix plan (#18, slice S8).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `braze/test_drift.py`: a matching export is silent; a removed entry filter, a changed entry event and a re-added control split are each named; the CLI exits 0 on a match and 1 on drift | `ModuleNotFoundError: No module named 'drift'` (collection error) | `braze/drift.py` with a pure `compare(desired, exported)` and a CLI; fictional fixture `braze/fixtures/canvas_export_example.json` with its README |
+
+Counts: 6 new tests in `braze/` (4 to 10).
+
+Not checked, and why: delay times, the conversion window and re-entry are not in the export shape (D-38, G-08). The planted-drift list in #26 asked for a changed delay and conversion window; those can't be checked from the export and are not in the test set.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `python -m pytest braze -q` (Windows, Python 3.13) | 10 passed |
+
+### Files changed
+
+- `braze/drift.py`, `braze/test_drift.py`, `braze/fixtures/canvas_export_example.json`, `braze/fixtures/README.md`
+- Docs: `docs/decisions.md` D-38, `docs/gaps.md` G-15 (partly done), `docs/verification.md`, this log
+
+---
 ## 2026-12-20: Canvas desired state with a bucket holdout, no control split (#24)
 
 ### Why this change
@@ -30,7 +58,7 @@ Counts: 4 new tests in `braze/` (no earlier suite covered it).
 
 - `braze/canvases/first_reward_saved.json`, `braze/canvases/first_reward_browsing.json`, `braze/test_canvases.py`
 - `.github/workflows/liquid-tests.yml`
-- Docs: `02-journey.md` (diagram, Canvas tables, rationale), `docs/journey-spec.md` §3 and §4, `README.md`, `docs/decisions.md` D-36, `docs/verification.md`, this log
+- Docs: `02-journey.md` (diagram, Canvas tables, rationale), `docs/journey-spec.md` Â§3 and Â§4, `README.md`, `docs/decisions.md` D-36, `docs/verification.md`, this log
 
 ---
 
@@ -63,7 +91,7 @@ The SQL change is not run here: it needs Snowflake, which is S13. `sql/03_checks
 
 - Liquid: `tools/bucket.py`, `tools/braze_bundle.py`, `tests/test_bucket_parity.py`, `tests/conftest.py`
 - SQL: `sql/01_braze_view.sql`, `sql/03_checks.sql`, `sql/06_bucket_release.sql`
-- Docs: `01-data-contract.md` §1, §4, §5; `docs/decisions.md` D-35; `docs/gaps.md` G-24; this log; [verification.md](verification.md)
+- Docs: `01-data-contract.md` Â§1, Â§4, Â§5; `docs/decisions.md` D-35; `docs/gaps.md` G-24; this log; [verification.md](verification.md)
 
 ---
 
@@ -129,7 +157,7 @@ Counts: 10 new Rails tests (148 to 158).
 
 - Rails: `db/migrate/20261219100001_create_job_runs.rb`, `db/schema.rb` (written by hand to match the migration; the CI run loads it), `app/models/job_run.rb`, `app/jobs/warehouse/export_job.rb`, `app/controllers/warehouse_controller.rb`, `app/views/warehouse/show.html.erb`
 - Rails tests: `test/models/job_run_test.rb`, `test/jobs/warehouse/export_job_test.rb`, `test/integration/warehouse_test.rb`
-- Docs: `rails/ARCHITECTURE.md` §5, [decisions.md](decisions.md) D-28, this log, [verification.md](verification.md)
+- Docs: `rails/ARCHITECTURE.md` Â§5, [decisions.md](decisions.md) D-28, this log, [verification.md](verification.md)
 
 ---
 
@@ -161,7 +189,7 @@ Counts: 2 new Rails tests (146 to 148).
 
 - Rails: `app/services/payments/record.rb`, `app/models/txn.rb` (shares the error message constant), `Gemfile.lock` (Brakeman 8.1.1), `.ruby-version` (3.4.13), `README.md`
 - Rails tests: `test/services/payments/record_test.rb`
-- Docs: [journey-spec.md](journey-spec.md) §4 rules table, [decisions.md](decisions.md) D-27, this log, [verification.md](verification.md)
+- Docs: [journey-spec.md](journey-spec.md) Â§4 rules table, [decisions.md](decisions.md) D-27, this log, [verification.md](verification.md)
 
 ---
 
@@ -169,7 +197,7 @@ Counts: 2 new Rails tests (146 to 148).
 
 ### Why this change
 
-Keeping keys out of git relied on running `git check-ignore` by hand before commits (`rails/ARCHITECTURE.md` §4 and §11). Found by the build-patterns reverse audit (fix plan #18, slice S4).
+Keeping keys out of git relied on running `git check-ignore` by hand before commits (`rails/ARCHITECTURE.md` Â§4 and Â§11). Found by the build-patterns reverse audit (fix plan #18, slice S4).
 
 ### Red and green
 
@@ -189,7 +217,7 @@ The scanner and its tests were written in the same sitting; the red run above wa
 ### Files changed
 
 - `scripts/secret_scan.py`, `scripts/test_secret_scan.py`, `.github/workflows/secret-scan.yml`
-- `rails/ARCHITECTURE.md` §4 and §11: the manual `check-ignore` step now points at the scan
+- `rails/ARCHITECTURE.md` Â§4 and Â§11: the manual `check-ignore` step now points at the scan
 - Docs: this log, [verification.md](verification.md)
 
 ---

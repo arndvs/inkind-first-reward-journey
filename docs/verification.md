@@ -9,7 +9,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 | Liquid blocks, messages, parity, bundle | `cd liquid && python -m pytest tests -q` | 189 passed | 2026-12-20 | Yes (Windows, Python 3.13) |
 | Rails models, payloads, outbox, export, controllers, console | `cd rails && bin/ci` (WSL2) | 168 runs, 0 failures, 0 errors. RuboCop: no offenses. Brakeman: no warnings. bundler-audit: no vulnerabilities. Importmap audit: passed. Seeds replant: passed | 2026-12-20 | Yes |
 | Rails contract test (payload shape vs. `01-data-contract.md`) | Included in the Rails run | Passed, including the save and purchase samples in section 3 | 2026-11-06 | Yes |
-| Canvas desired state | `python -m pytest braze -q` | 4 passed | 2026-12-20 | Yes (Windows, Python 3.13) |
+| Canvas desired state and drift check | `python -m pytest braze -q` | 10 passed | 2026-12-20 | Yes (Windows, Python 3.13) |
 | Secret scan and its tests | `python -m unittest discover -s scripts` then `python scripts/secret_scan.py` | 6 tests passed; scan clean | 2026-12-19 | Yes (Linux, Python 3.12) |
 | Warehouse checks | Run `sql/00`, `sql/01`, `sql/02`, then `sql/03_checks.sql` in a Snowflake worksheet | 11 of 11 (per `sql/results/`; not re-run here) | Recorded earlier | No |
 | Braze trial render | Preview in the Braze trial workspace (`liquid/README.md`) | Recorded in `liquid/README.md` | Recorded earlier | No |
