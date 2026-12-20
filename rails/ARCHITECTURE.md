@@ -65,10 +65,10 @@ rails/
   app/views/                 ERB, Pico CSS from the CDN
   config/recurring.yml
   db/migrate/, db/seeds.rb
-  lib/tasks/                 demo.rake, warehouse.rake
+  lib/tasks/                 demo.rake, warehouse.rake, braze.rake
   test/                      models, lib, jobs, controllers, contract
 sql/10_rails_demo_schema.sql
-liquid/tools/braze_bundle.py
+liquid/tools/braze_bundle.py (full body only; the trial-only generator was removed)
 .github/workflows/rails-tests.yml
 ```
 
@@ -344,7 +344,7 @@ Use strong params with `params.expect`. Errors render with `status: :unprocessab
 
 ## 8. Braze workspace bundle (`liquid/tools/braze_bundle.py`)
 
-A trial workspace has no REST API, but its dashboard can create Content Blocks, create a Catalog from a CSV, import users from a CSV, and preview an email as a user. The script writes everything needed for those manual steps to `liquid/build/braze-bundle/` (git-ignored):
+A workspace's dashboard can create Content Blocks, create a Catalog from a CSV, import users from a CSV, and preview an email as a user. The script writes everything needed for those manual steps to `liquid/build/braze-bundle/` (git-ignored). The trial-only body and stub were removed once the trial expired (2026-12-20):
 
 | File | Use |
 |---|---|

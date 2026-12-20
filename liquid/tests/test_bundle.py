@@ -34,9 +34,9 @@ def test_out_option_writes_only_to_the_given_folder(tmp_path):
 
 
 def test_bundle_covers_every_block(bundle):
-    # Every live block, plus the one trial stub that stands in for ik_get_nearby.
+    # Every live block, and nothing else.
     written = {p.read_text() for p in (bundle / "blocks").glob("*.liquid")}
-    assert len(written) == len(BLOCKS) + 1
+    assert len(written) == len(BLOCKS)
 
 
 def test_no_relative_image_paths_survive(bundle):

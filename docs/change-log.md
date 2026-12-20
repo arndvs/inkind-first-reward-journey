@@ -4,6 +4,21 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: remove the trial-only Braze bundle code
+
+### Why this change
+
+The Braze trial workspace expired on 2026-12-20. The trial-only email body and nearby stub in `liquid/tools/braze_bundle.py` and their tests existed only for that workspace. The bundle tool now writes the full body and the live blocks only.
+
+### Red and green
+
+No new test: this is a removal. The Liquid suite went from 189 to 165 passed (24 trial tests removed), and the bundle test now expects one block per live block.
+
+### Left open
+
+- The trial results in `liquid/README.md` and the root README are kept as dated history.
+
+---
 ## 2026-12-20: docs audit refresh and the backfill rake task
 
 ### Why this change
