@@ -83,4 +83,16 @@ class BrazePayloadsTest < ActiveSupport::TestCase
     assert_equal "r_101", payload["events"].first["properties"]["restaurant_id"]
     assert_nothing_raised { Braze::Validator.check!(payload) }
   end
+
+  test "restaurant_viewed and restaurant_unsaved omit restaurant_id when the restaurant has been removed" do
+    user = create_user("u_1002")
+    restaurant = create_restaurant("r_102")
+    viewed = AppEvent.create!(user: user, event_name: "restaurant_viewed", restaurant: restaurant, occurred_at: Time.current)
+    unsaved = AppEvent.create!(user: user, event_name: "restaurant_unsaved", restaurant: restaurant, occurred_at: Time.current)
+    viewed.update_column(:restaurant_id, nil)
+    unsaved.update_column(:restaurant_id, nil)
+
+    assert_equal({}, Braze::Payloads.restaurant_viewed(viewed.reload)["events"].first["properties"])
+    assert_equal({}, Braze::Payloads.restaurant_unsaved(unsaved.reload)["events"].first["properties"])
+  end
 end

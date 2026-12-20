@@ -36,7 +36,7 @@ module Braze
             "external_id" => user.external_id,
             "name" => "restaurant_unsaved",
             "time" => iso8601(app_event.occurred_at),
-            "properties" => { "restaurant_id" => app_event.restaurant.key }
+            "properties" => event_restaurant_properties(app_event)
           }
         ]
       }
@@ -49,7 +49,7 @@ module Braze
             "external_id" => app_event.user.external_id,
             "name" => "restaurant_viewed",
             "time" => iso8601(app_event.occurred_at),
-            "properties" => { "restaurant_id" => app_event.restaurant.key }
+            "properties" => event_restaurant_properties(app_event)
           }
         ]
       }
@@ -85,6 +85,11 @@ module Braze
 
     def saved_restaurant_keys(user)
       user.saved_restaurants.includes(:restaurant).order(:created_at, :id).map { |saved| saved.restaurant.key }
+    end
+
+    # A restaurant removed after the event was written leaves the event without a restaurant_id.
+    def event_restaurant_properties(app_event)
+      app_event.restaurant ? { "restaurant_id" => app_event.restaurant.key } : {}
     end
 
     def iso8601(time)

@@ -4,6 +4,80 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: Braze sending fixes from the codebase audit (S1, S4, S5, S9)
+
+### Why this change
+
+The codebase audit found four Braze defects: an unreadable 2xx response was recorded as sent (S1); a delivery whose record was removed before retries ran out could not be marked failed (S4); a removed restaurant made the unsaved and viewed payloads raise (S5); and the delivery key rule was written twice (S9).
+## 2026-12-20: payment cap, money formatting and the save race (S2, S6, S10)
+
+### Why this change
+
+The codebase audit found a payment the app accepts but the warehouse can't store: a subtotal above the NUMBER(10,2) limit fails its export batch and blocks every later export (S2). Money had two formatting paths (S10). A double-submitted save could return a server error (S6).
+## 2026-12-20: Snowflake token, checkpoint race and the demo SQL splitter (S7, S8, S12)
+
+### Why this change
+
+A Snowflake client kept the token it was built with, so a long-lived client sent an expired token (S7). Backfill checkpoint creation had no race handling, while job runs already did (S8). The demo SQL splitter cut statements at any ';' or '--', including inside quoted literals (S12).
+## 2026-12-20: refuse to re-send a delivery Braze already recorded (S3)
+
+### Why this change
+
+The Re-send button on the deliveries page said "Re-send queued" for a delivery that was already recorded. The job then did nothing, so the page claimed a send that never happened (audit: deliveries_controller.rb).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `client_test`: a 2xx body that is not JSON raises `PermanentError` with the raw body | `Braze::PermanentError expected but nothing was raised` | `Client#parse` raises instead of returning `{}` |
+| `track_job_test`: retries running out after the record was removed still marks the delivery failed | `NoMethodError` in `mark_failed!` | The identifier comes from the GlobalID when the record is gone; keys built by `BrazeDelivery.key_for` |
+| `payloads_test`: viewed and unsaved events omit `restaurant_id` when the restaurant was removed | `NoMethodError: undefined method 'key' for nil` | `Payloads.event_restaurant_properties` |
+
+Counts: 3 new tests in `test/lib/braze`, `test/jobs/braze` and `test/lib/braze/payloads_test.rb`.
+| `txn_test`: a subtotal or tip above ,999,999.99 is refused | the payment validated | `Txn::MAX_CENTS` in the subtotal and tip validations |
+| `money_format_test`: `decimal` keeps two places | `NoMethodError: undefined method 'decimal'` | `MoneyFormat.decimal`, used by the minimum-spend message; `number` uses `dollars` |
+| `saved_restaurants_test`: a save that loses the insert race shows a message | `ActiveRecord::RecordNotUnique` (server error) | `create` rescues `RecordNotUnique` and renders "already saved" |
+
+Counts: 4 new tests (txn, money format, saved restaurants).
+| `snowflake/client_test`: a client that outlives one token sends the renewed token | `Bearer token-1` sent twice | `Client#authorize` sets the header per request; the connection no longer holds a token |
+| `braze/backfill_test`: a backfill that loses the checkpoint race adopts the checkpoint | `RecordNotUnique` raised | `ApplicationRecord.find_or_create_by_safely!`, used by `JobRun` and `Backfill` |
+| `warehouse/demo_schema_test`: a ';' or '--' inside a quoted literal stays in its statement | the statement was cut at the literal | `DemoSchema.statements` reads comments and semicolons only outside quotes |
+
+Also: `Snowflake::Jwt` uses `Time.current`, matching the rest of the app.
+
+Counts: 3 new tests (snowflake, backfill, demo schema).
+| `resend_delivery_test`: re-sending a recorded delivery refuses with a message and queues nothing | the redirect said "Re-send queued" and a job was queued | `DeliveriesController#resend` refuses a recorded delivery with an alert |
+
+Two existing tests were updated to match the new rule: a double click on a recorded delivery now queues nothing, and the deleted-record test uses a failed delivery, since a recorded one now hits the earlier check.
+
+Counts: 1 new test (resend), 2 updated.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Braze and track job tests (WSL) | 40 runs, 0 failures |
+| Model, money, save and Braze tests (WSL) | 50 runs, 0 failures |
+| Snowflake, Braze, warehouse, model and job tests (WSL) | 117 runs, 0 failures |
+| Resend and Braze job tests (WSL) | 14 runs, 0 failures |
+| RuboCop on touched files | No offenses |
+## 2026-12-20: remove scaffold files and record the local-only posture (S12, S13)
+
+### Why this change
+
+The codebase audit found scaffold files nothing uses: the PWA views with no route, an unused Stimulus controller, and an empty helper. The repo also needs to say plainly that its console is for local use only.
+
+### Red and green
+
+Documentation and file removal have no test to fail first. The suite is the check: the removed files had no references, so the suite should pass unchanged.
+
+| Change | Check |
+|---|---|
+| Delete `views/pwa/*`, `javascript/controllers/hello_controller.js`, `helpers/application_helper.rb` | No references in `rails/`; full suite below |
+| README warning, gaps G-25 and G-26 | Each gap names its file and its fix |
+| Decisions D-41, D-42, D-43 | Record the cap, the resend rule and the local-only posture |
+
+---
 ## 2026-12-20: launch ramp runbook and ramp range in the desired state (#27)
 
 ### Why this change

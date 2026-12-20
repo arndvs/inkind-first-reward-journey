@@ -61,7 +61,7 @@ module Braze
     def parse(raw)
       JSON.parse(raw.presence || "{}")
     rescue JSON::ParserError
-      {}
+      raise PermanentError, "Braze returned a body that is not JSON: #{raw}"
     end
 
     def credential(key)

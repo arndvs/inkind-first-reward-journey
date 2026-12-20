@@ -12,8 +12,16 @@ class BrazeDelivery < ApplicationRecord
     status == "recorded"
   end
 
-  # The arguments Braze::TrackJob needs to send this delivery again: its kind, and the record it came from.
   # The key is "kind:identifier". A purchase's identifier is its transaction_key; the others use the record id.
+  def self.key_for(kind, identifier)
+    "#{kind}:#{identifier}"
+  end
+
+  def self.identifier_for(kind, record)
+    kind == "purchase" ? record.transaction_key : record.id
+  end
+
+  # The arguments Braze::TrackJob needs to send this delivery again: its kind, and the record it came from.
   def job_arguments
     kind, identifier = idempotency_key.split(":", 2)
     record = case kind

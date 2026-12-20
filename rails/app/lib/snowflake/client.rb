@@ -45,7 +45,7 @@ module Snowflake
         role: @config[:role],
         bindings: bindings_for(bindings)
       }
-      unpack(connection.post(STATEMENTS_PATH) { |request| request.body = body.to_json })
+      unpack(connection.post(STATEMENTS_PATH) { |request| authorize(request); request.body = body.to_json })
     end
 
     # A 202 means the statement is still running. Poll its handle until it finishes or time runs out.
@@ -58,9 +58,14 @@ module Snowflake
 
         @sleeper.call(@poll_interval)
         waited += @poll_interval
-        status, body = unpack(connection.get("#{STATEMENTS_PATH}/#{handle}"))
+        status, body = unpack(connection.get("#{STATEMENTS_PATH}/#{handle}") { |request| authorize(request) })
         return body if status == 200
       end
+    end
+
+    # The token is read per request, so a client that outlives one token sends the renewed one.
+    def authorize(request)
+      request.headers["Authorization"] = "Bearer #{@jwt.token}"
     end
 
     def bindings_for(values)
@@ -92,7 +97,6 @@ module Snowflake
       @connection ||= Faraday.new(
         url: "https://#{host}",
         headers: {
-          "Authorization" => "Bearer #{@jwt.token}",
           "X-Snowflake-Authorization-Token-Type" => "KEYPAIR_JWT",
           "Content-Type" => "application/json",
           "Accept" => "application/json"

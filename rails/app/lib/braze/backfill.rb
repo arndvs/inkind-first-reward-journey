@@ -17,7 +17,7 @@ module Braze
     end
 
     def run
-      checkpoint = BackfillCheckpoint.find_or_create_by!(name: NAME)
+      checkpoint = BackfillCheckpoint.find_or_create_by_safely!(name: NAME)
       return checkpoint if checkpoint.finished_at
 
       loop do

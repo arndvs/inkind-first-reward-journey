@@ -1,6 +1,7 @@
 # A payment at a restaurant. Named Txn to avoid clashing with ActiveRecord::Transactions.
 class Txn < ApplicationRecord
   self.table_name = "transactions"
+  MAX_CENTS = 9_999_999_999
 
   belongs_to :user
   # Optional so imported history (sql/00) can omit it. Payments made in the app must name one.
@@ -8,8 +9,9 @@ class Txn < ApplicationRecord
 
   validates :restaurant, presence: true, on: :app_payment
   validates :transaction_key, presence: true, uniqueness: true
-  validates :subtotal_cents, numericality: { only_integer: true, greater_than: 0 }
-  validates :tip_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # The warehouse column is NUMBER(10,2): $99,999,999.99 at most. A larger payment would fail every export after it.
+  validates :subtotal_cents, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_CENTS }
+  validates :tip_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: MAX_CENTS }
   validates :reward_amount_cents, numericality: { only_integer: true, greater_than: 0 }, if: :reward_applied?
   validate :reward_is_usable, if: :reward_applied?
 
@@ -34,7 +36,7 @@ class Txn < ApplicationRecord
 
     return if subtotal_cents.to_i >= reward.min_spend_cents
 
-    minimum = format("%.2f", reward.min_spend_cents / 100.0)
+    minimum = MoneyFormat.decimal(reward.min_spend_cents)
     errors.add(:base, "Subtotal must be at least $#{minimum} to use this reward")
   end
 end

@@ -92,4 +92,17 @@ class BrazeBackfillTest < ActiveSupport::TestCase
 
     assert_not_requested :post, %r{/users/track}
   end
+
+  test "a backfill that loses the checkpoint race adopts the checkpoint the other run made" do
+    create_users(2)
+    BackfillCheckpoint.create!(name: Braze::Backfill::NAME)
+    client = RecordingClient.new
+
+    BackfillCheckpoint.stub(:find_or_create_by!, ->(*, **) { raise ActiveRecord::RecordNotUnique, "duplicate key" }) do
+      backfill(client: client)
+    end
+
+    assert_equal 2, sent_external_ids(client.payloads).size
+    assert_not_nil BackfillCheckpoint.find_by!(name: Braze::Backfill::NAME).finished_at
+  end
 end

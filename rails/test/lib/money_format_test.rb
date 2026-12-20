@@ -31,4 +31,12 @@ class MoneyFormatTest < ActiveSupport::TestCase
     assert_equal 12.5, MoneyFormat.number(1250)
     assert_kind_of Float, MoneyFormat.number(1250)
   end
+
+  test "number and dollars agree for an amount that is not whole dollars" do
+    assert_equal MoneyFormat.dollars(1250), BigDecimal(MoneyFormat.number(1250).to_s)
+  end
+
+  test "decimal always shows two places" do
+    assert_equal "50.00", MoneyFormat.decimal(5000)
+  end
 end
