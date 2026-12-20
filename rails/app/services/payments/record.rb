@@ -9,8 +9,6 @@ module Payments
   # can't stop a double spend. The redeem is one conditional update that takes the reward only while
   # it is still unused; if another payment got there first, this one is refused and rolled back.
   class Record
-    NO_UNUSED_REWARD = "This user has no unused referral reward".freeze
-
     def self.call(**attributes)
       new(**attributes).call
     end
@@ -45,7 +43,7 @@ module Payments
         txn.save!(context: :app_payment)
 
         if reward && !self.class.redeem_reward!(reward, Time.current)
-          txn.errors.add(:base, NO_UNUSED_REWARD)
+          txn.errors.add(:base, Reward::NO_UNUSED_REWARD)
           raise ActiveRecord::RecordInvalid, txn
         end
         txn
