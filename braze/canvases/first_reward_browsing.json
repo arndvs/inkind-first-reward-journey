@@ -9,7 +9,8 @@
     {"attribute": "Total Sessions", "operator": "greater_than_or_equal", "value": 3},
     {"attribute": "First Used App", "operator": "within_last_days", "value": 14},
     {"attribute": "saved_restaurants", "operator": "is_empty"},
-    {"attribute": "experiment_bucket", "operator": "greater_than_or_equal", "value": 10}
+    {"attribute": "experiment_bucket", "operator": "greater_than_or_equal", "value": 10},
+    {"attribute": "experiment_bucket", "operator": "less_than_or_equal", "value": 19}
   ],
   "send_settings": {
     "audience": "subscribed_or_opted_in",
@@ -24,5 +25,6 @@
   ],
   "conversion": {"event": "purchase", "window_days": 14},
   "re_entry": {"limit": "once"},
-  "exit": {"criteria": ["purchase", "restaurant_saved"]}
+  "exit": {"criteria": ["purchase", "restaurant_saved"]},
+  "ramp": {"step": 1, "bucket_range": [10, 19]}
 }

@@ -4,7 +4,34 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
-## 2026-12-20: drift check between the desired Canvas and an export (#26)
+## 2026-12-20: launch ramp runbook and ramp range in the desired state (#27)
+
+### Why this change
+
+The ramp (D-31) and its guardrails (D-32) were decided but written nowhere the team would follow. A widened range in Braze would also go unnoticed. Recorded as D-40 in the fix plan (#18, slice S9).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `braze/test_canvases.py`: the ramp range is 10 to a value that matches the bucket filter in both Canvases | `KeyError: 'ramp'` (1 failed) | `ramp.bucket_range` in both desired-state files, with the matching `less_than_or_equal` bucket filter (step 1, 10 to 19); the export fixture carries the same filter |
+
+Counts: 1 new test in `braze/` (10 to 11).
+
+The runbook is documentation and was not tested. Its guardrail check can't run until #42.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `python -m pytest braze -q` (Windows, Python 3.13) | 11 passed |
+
+### Files changed
+
+- `braze/canvases/first_reward_saved.json`, `braze/canvases/first_reward_browsing.json`, `braze/fixtures/canvas_export_example.json`, `braze/test_canvases.py`
+- Docs: `04-qa-and-measurement.md` (Launch ramp), `docs/decisions.md` D-40, this log, `docs/verification.md`
+
+---## 2026-12-20: drift check between the desired Canvas and an export (#26)
 
 ### Why this change
 

@@ -6,7 +6,8 @@
   "filters": [
     {"attribute": "first_reward_amount", "operator": "greater_than", "value": 0},
     {"attribute": "first_transaction_at", "operator": "is_blank"},
-    {"attribute": "experiment_bucket", "operator": "greater_than_or_equal", "value": 10}
+    {"attribute": "experiment_bucket", "operator": "greater_than_or_equal", "value": 10},
+    {"attribute": "experiment_bucket", "operator": "less_than_or_equal", "value": 19}
   ],
   "send_settings": {
     "audience": "subscribed_or_opted_in",
@@ -21,5 +22,6 @@
   ],
   "conversion": {"event": "purchase", "window_days": 14},
   "re_entry": {"limit": "once_every_30_days"},
-  "exit": {"criteria": ["purchase"]}
+  "exit": {"criteria": ["purchase"]},
+  "ramp": {"step": 1, "bucket_range": [10, 19]}
 }
