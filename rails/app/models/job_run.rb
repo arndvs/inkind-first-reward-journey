@@ -15,8 +15,13 @@ class JobRun < ApplicationRecord
     now - since > overdue_after ? :overdue : :ok
   end
 
+  # The error class only, for the warehouse page: the message can carry query text or account details.
+  def last_error_class
+    last_error&.split(": ", 2)&.first
+  end
+
   def self.record(name, now: Time.current)
-    run = find_or_create_by!(name: name) { |new_run| new_run.first_started_at = now }
+    run = find_or_start(name, now)
     run.update!(last_started_at: now)
     begin
       result = yield
@@ -27,4 +32,12 @@ class JobRun < ApplicationRecord
     run.update!(last_success_at: Time.current)
     result
   end
+
+  # Two runs starting together can both miss the row; the one that loses the insert finds the winner's row.
+  def self.find_or_start(name, now)
+    find_or_create_by!(name: name) { |new_run| new_run.first_started_at = now }
+  rescue ActiveRecord::RecordNotUnique
+    find_by!(name: name)
+  end
+  private_class_method :find_or_start
 end

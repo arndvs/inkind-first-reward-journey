@@ -32,4 +32,15 @@ class JobRunTest < ActiveSupport::TestCase
 
     assert_equal :ok, status_at(run, 30)
   end
+
+  test "a run that loses the race to create the row records on the row that won" do
+    JobRun.create!(name: "export", first_started_at: START)
+
+    JobRun.stub(:find_or_create_by!, ->(*, **) { raise ActiveRecord::RecordNotUnique, "duplicate key" }) do
+      assert_equal :done, JobRun.record("export", now: START + 1.minute) { :done }
+    end
+
+    assert_equal 1, JobRun.where(name: "export").count
+    assert_not_nil JobRun.find_by!(name: "export").last_success_at
+  end
 end
