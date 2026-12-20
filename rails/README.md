@@ -72,7 +72,7 @@ Use http://localhost:3000 with `bin/dev` running.
    ```
 
    It prints `1`.
-4. **Export.** Open **Warehouse** and press *Run export now*. The pending counts drop to zero. The transaction and the redeemed reward are now in `RAILS_DEMO`. Running the export again sends nothing and adds no rows, because the warehouse writes are MERGEs on a key.
+4. **Export.** Open **Warehouse** and press *Run export now*. The button queues the job; the pending counts drop to zero once it runs. The transaction and the redeemed reward are now in `RAILS_DEMO`. Running the export again sends nothing and adds no rows, because the warehouse writes are MERGEs on a key.
 5. **Preview.** Open **Warehouse → Cloud Data Ingestion preview**. `u_1001`'s row shows `first_reward_amount`, `first_reward_display`, and `first_reward_min_spend` as `null`, with a newer `UPDATED_AT`. This page only previews what Braze's sync would pick up. Braze runs the real sync.
 6. **Refuse.** Under *Pay* for `u_1004`, enter subtotal `38.00` and tick *Use the referral reward*. The page refuses it with "Subtotal must be at least $50.00 to use this reward", and nothing is sent.
 
@@ -86,12 +86,22 @@ bin/brakeman --no-pager
 
 All HTTP goes through WebMock, so the tests need no Snowflake or Braze credentials. CI (`.github/workflows/rails-tests.yml`) runs `bin/rails db:prepare test`, Brakeman and RuboCop with no secrets. `bin/ci` is the full local run: it adds bundler-audit, the importmap audit and the seeds replant.
 
+## Backfill and reconcile
+
+```bash
+bin/rails braze:backfill        # sends saved_restaurants for every user, resuming from the checkpoint
+bin/rails warehouse:reconcile   # compares the exported keys with RAILS_DEMO (reads only)
+```
+
+The backfill sends at most 75 users per request, pauses 0.1 s between requests, and writes a checkpoint only after a request succeeds, so a rerun resumes after the last user sent. The reconcile check is also on the warehouse page.
+
 ## Layout
 
-- `app/lib/braze/`: payloads, the validator, the client (record mode, plus the WebMock-tested HTTP adapter)
+- `app/lib/braze/`: payloads, the validator, the client (record mode, plus the WebMock-tested HTTP adapter), and the saved-restaurants backfill
 - `app/jobs/braze/track_job.rb`: the outbox job. The payload is built once and stored
 - `app/services/payments/record.rb`: records a payment and redeems the reward in one transaction
 - `app/lib/snowflake/`: the key-pair JWT and the SQL API client
-- `app/lib/warehouse/`: the export, its MERGE statements, and the CDI preview
+- `app/lib/warehouse/`: the export, its MERGE statements, the CDI preview, the reconcile check, and the demo schema runner
 - `app/lib/demo/reset.rb`: the demo reset
+- `lib/tasks/`: `demo:reset`, `warehouse:reconcile`, `braze:backfill`
 - `db/seeds.rb`: the ten sample users from `sql/00`, idempotent
