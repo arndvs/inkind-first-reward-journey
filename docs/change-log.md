@@ -14,6 +14,11 @@ The codebase audit found four Braze defects: an unreadable 2xx response was reco
 ### Why this change
 
 The codebase audit found a payment the app accepts but the warehouse can't store: a subtotal above the NUMBER(10,2) limit fails its export batch and blocks every later export (S2). Money had two formatting paths (S10). A double-submitted save could return a server error (S6).
+## 2026-12-20: Snowflake token, checkpoint race and the demo SQL splitter (S7, S8, S12)
+
+### Why this change
+
+A Snowflake client kept the token it was built with, so a long-lived client sent an expired token (S7). Backfill checkpoint creation had no race handling, while job runs already did (S8). The demo SQL splitter cut statements at any ';' or '--', including inside quoted literals (S12).
 
 ### Red and green
 
@@ -29,6 +34,13 @@ Counts: 3 new tests in `test/lib/braze`, `test/jobs/braze` and `test/lib/braze/p
 | `saved_restaurants_test`: a save that loses the insert race shows a message | `ActiveRecord::RecordNotUnique` (server error) | `create` rescues `RecordNotUnique` and renders "already saved" |
 
 Counts: 4 new tests (txn, money format, saved restaurants).
+| `snowflake/client_test`: a client that outlives one token sends the renewed token | `Bearer token-1` sent twice | `Client#authorize` sets the header per request; the connection no longer holds a token |
+| `braze/backfill_test`: a backfill that loses the checkpoint race adopts the checkpoint | `RecordNotUnique` raised | `ApplicationRecord.find_or_create_by_safely!`, used by `JobRun` and `Backfill` |
+| `warehouse/demo_schema_test`: a ';' or '--' inside a quoted literal stays in its statement | the statement was cut at the literal | `DemoSchema.statements` reads comments and semicolons only outside quotes |
+
+Also: `Snowflake::Jwt` uses `Time.current`, matching the rest of the app.
+
+Counts: 3 new tests (snowflake, backfill, demo schema).
 
 ### Verification
 
@@ -36,6 +48,7 @@ Counts: 4 new tests (txn, money format, saved restaurants).
 |---|---|
 | Braze and track job tests (WSL) | 40 runs, 0 failures |
 | Model, money, save and Braze tests (WSL) | 50 runs, 0 failures |
+| Snowflake, Braze, warehouse, model and job tests (WSL) | 117 runs, 0 failures |
 | RuboCop on touched files | No offenses |
 
 ---

@@ -16,14 +16,14 @@ module Snowflake
     end
 
     def token
-      refresh! if @token.nil? || Time.now >= @token_renews_at
+      refresh! if @token.nil? || Time.current >= @token_renews_at
       @token
     end
 
     private
 
     def refresh!
-      now = Time.now.to_i
+      now = Time.current.to_i
       claims = {
         iss: "#{qualified_name}.SHA256:#{fingerprint}",
         sub: qualified_name,
@@ -31,7 +31,7 @@ module Snowflake
         exp: now + LIFETIME.to_i
       }
       @token = JWT.encode(claims, key, "RS256")
-      @token_renews_at = Time.now + CACHE_FOR
+      @token_renews_at = Time.current + CACHE_FOR
     end
 
     def qualified_name

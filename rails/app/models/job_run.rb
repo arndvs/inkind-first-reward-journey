@@ -35,9 +35,7 @@ class JobRun < ApplicationRecord
 
   # Two runs starting together can both miss the row; the one that loses the insert finds the winner's row.
   def self.find_or_start(name, now)
-    find_or_create_by!(name: name) { |new_run| new_run.first_started_at = now }
-  rescue ActiveRecord::RecordNotUnique
-    find_by!(name: name)
+    find_or_create_by_safely!(name: name) { |new_run| new_run.first_started_at = now }
   end
   private_class_method :find_or_start
 end

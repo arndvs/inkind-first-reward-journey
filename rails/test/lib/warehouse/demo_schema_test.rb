@@ -28,4 +28,11 @@ class WarehouseDemoSchemaTest < ActiveSupport::TestCase
     assert_requested :post, SnowflakeHelpers::STATEMENTS_URL, body: /ALTER TABLE app_events/, times: 1
     assert_requested :post, SnowflakeHelpers::STATEMENTS_URL, body: /CREATE OR REPLACE VIEW/, times: 1
   end
+
+  test "a semicolon or a double dash inside a quoted literal stays in its statement" do
+    text = "INSERT INTO t VALUES ('a; b -- c'); -- a comment\nSELECT 1;\nUSE SCHEMA X;"
+
+    assert_equal [ "INSERT INTO t VALUES ('a; b -- c')", "SELECT 1" ], Warehouse::DemoSchema.statements(text)
+  end
+
 end
