@@ -50,6 +50,16 @@ class WarehouseTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "never run"
   end
 
+  test "reconcile shows what Rails and RAILS_DEMO disagree on, and sends only SELECTs" do
+    stub_snowflake_ok
+
+    Snowflake::Client.stub(:new, snowflake_test_client) { post warehouse_reconcile_path }
+
+    assert_response :success
+    assert_includes response.body, "Rails and RAILS_DEMO agree."
+    assert_not_requested :post, SnowflakeHelpers::STATEMENTS_URL, body: /MERGE|INSERT|UPDATE|DELETE/
+  end
+
   test "run export now enqueues the export job" do
     assert_enqueued_with(job: Warehouse::ExportJob) do
       post warehouse_export_path

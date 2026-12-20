@@ -19,7 +19,7 @@ module Warehouse
     # Rows changed after the watermark, oldest first.
     def rows
       @client.query(SELECT, [ watermark.utc.strftime(TIMESTAMP_FORMAT) ]).map do |row|
-        { external_id: row["EXTERNAL_ID"], updated_at: parse_time(row["UPDATED_AT"]), payload: parse_payload(row["PAYLOAD"]) }
+        { external_id: row["EXTERNAL_ID"], updated_at: Snowflake::Timestamp.parse(row["UPDATED_AT"]), payload: parse_payload(row["PAYLOAD"]) }
       end
     end
 
@@ -29,14 +29,6 @@ module Warehouse
     end
 
     private
-
-    # Snowflake returns TIMESTAMP_NTZ as epoch seconds with nanoseconds, for example "1793596440.000000000".
-    def parse_time(value)
-      text = value.to_s
-      return Time.at(Rational(text)).utc if text.match?(/\A\d+(\.\d+)?\z/)
-
-      Time.zone.parse(text).utc
-    end
 
     # Snowflake returns VARIANT as a JSON string.
     def parse_payload(value)

@@ -4,6 +4,40 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: reconcile the exported keys with RAILS_DEMO (#29)
+
+### Why this change
+
+Rails marks rows exported after each Snowflake statement succeeds, but nothing compared the keys afterwards. A missing, extra, duplicated or changed row would go unseen. Recorded in the fix plan (#18, slice S11).
+
+### Red and green
+
+The red run came first, with the tests written before `Warehouse::Reconcile` existed.
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `reconcile_test`: 8 tests covering identical keys, missing, extra, duplicated and changed `redeemed_at`, every check running, five examples at most, and SELECT-only | `NameError: uninitialized constant Warehouse::Reconcile` (8 errors) | `Warehouse::Reconcile` reads each table with one SELECT and compares it with the Rails rows whose `exported_at` is set; the page button and `bin/rails warehouse:reconcile` print the same lines |
+| `warehouse_test`: the Reconcile button shows the result and sends no write | Not run before the green change; the same controller path is covered by the unit tests above | `reconcile` action and route |
+
+Counts: 9 new Rails tests (159 to 168).
+
+The timestamp parser moved from `Warehouse::CdiPreview` to `Snowflake::Timestamp` so both read Snowflake's epoch-seconds format the same way.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Rails tests (WSL) | 168 runs, 0 failures, 0 errors |
+| RuboCop and Brakeman | No offenses; no warnings |
+
+### Files changed
+
+- Rails: `app/lib/warehouse/reconcile.rb`, `app/lib/snowflake/timestamp.rb`, `app/lib/warehouse/cdi_preview.rb`, `app/controllers/warehouse_controller.rb`, `app/views/warehouse/show.html.erb`, `config/routes.rb`, `lib/tasks/warehouse.rake`
+- Rails tests: `test/lib/warehouse/reconcile_test.rb`, `test/integration/warehouse_test.rb`
+- Docs: this log, [verification.md](verification.md)
+
+---
+
 ## 2026-12-19: export heartbeat on the warehouse page (#28)
 
 ### Why this change
