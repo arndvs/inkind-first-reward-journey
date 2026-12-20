@@ -4,6 +4,30 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: payment cap, money formatting and the save race (S2, S6, S10)
+
+### Why this change
+
+The codebase audit found a payment the app accepts but the warehouse can't store: a subtotal above the NUMBER(10,2) limit fails its export batch and blocks every later export (S2). Money had two formatting paths (S10). A double-submitted save could return a server error (S6).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `txn_test`: a subtotal or tip above ,999,999.99 is refused | the payment validated | `Txn::MAX_CENTS` in the subtotal and tip validations |
+| `money_format_test`: `decimal` keeps two places | `NoMethodError: undefined method 'decimal'` | `MoneyFormat.decimal`, used by the minimum-spend message; `number` uses `dollars` |
+| `saved_restaurants_test`: a save that loses the insert race shows a message | `ActiveRecord::RecordNotUnique` (server error) | `create` rescues `RecordNotUnique` and renders "already saved" |
+
+Counts: 4 new tests (txn, money format, saved restaurants).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Model, money, save and Braze tests (WSL) | 50 runs, 0 failures |
+| RuboCop on touched files | No offenses |
+
+---
 ## 2026-12-20: launch ramp runbook and ramp range in the desired state (#27)
 
 ### Why this change

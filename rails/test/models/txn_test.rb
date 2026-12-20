@@ -82,4 +82,16 @@ class TxnTest < ActiveSupport::TestCase
     assert_not txn.valid?
     assert_predicate txn.errors[:reward_amount_cents], :any?
   end
+
+  test "a subtotal or tip above the warehouse column's limit is refused" do
+    txn = Txn.new(transaction_key: "tx_cap", user: @user, restaurant: @restaurant,
+                  subtotal_cents: 10_000_000_000, tip_cents: 0, reward_applied: false)
+    assert_not txn.valid?(:app_payment)
+    assert txn.errors[:subtotal_cents].any?
+
+    txn.subtotal_cents = 9_999_999_999
+    txn.tip_cents = 10_000_000_000
+    assert_not txn.valid?(:app_payment)
+    assert txn.errors[:tip_cents].any?
+  end
 end

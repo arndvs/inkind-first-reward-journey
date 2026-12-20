@@ -11,7 +11,12 @@ module MoneyFormat
   # Whole dollars as an Integer (25), otherwise a Float (12.5, 62.4). Braze and the contract use these JSON numbers.
   def number(cents)
     whole, remainder = cents.divmod(100)
-    remainder.zero? ? whole : cents / 100.0
+    remainder.zero? ? whole : dollars(cents).to_f
+  end
+
+  # 5000 => "50.00", 1250 => "12.50"
+  def decimal(cents)
+    format("%.2f", dollars(cents))
   end
 
   # 2500 => "25", 1250 => "12.50"
