@@ -114,4 +114,19 @@ class SnowflakeClientTest < ActiveSupport::TestCase
 
     assert_raises(Snowflake::Error) { client.query("SELECT 1") }
   end
+
+  test "a client that outlives one token sends the renewed token" do
+    jwt = Object.new
+    tokens = %w[token-1 token-2]
+    jwt.define_singleton_method(:token) { tokens.size > 1 ? tokens.shift : tokens.first }
+    client = Snowflake::Client.new(config: CONFIG, jwt: jwt, sleeper: ->(_seconds) { })
+    stub_request(:post, STATEMENTS).to_return(status: 200, body: result)
+
+    client.query("SELECT 1")
+    client.query("SELECT 1")
+
+    assert_requested :post, STATEMENTS, headers: { "Authorization" => "Bearer token-1" }, times: 1
+    assert_requested :post, STATEMENTS, headers: { "Authorization" => "Bearer token-2" }, times: 1
+  end
+
 end

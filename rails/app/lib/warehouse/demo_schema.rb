@@ -7,13 +7,30 @@ module Warehouse
     module_function
 
     # USE is dropped: the SQL API rejects it, and the request already names the database and schema.
+    # Comments and semicolons are read only outside quoted literals, so a literal keeps its own ';' and '--'.
     def statements(text = File.read(PATH))
-      text.gsub(/--[^\n]*/, "")
-          .split(";")
-          .map(&:strip)
-          .reject { |statement| statement.empty? || statement.start_with?("USE ") }
+      result = []
+      current = +""
+      quoted = false
+      index = 0
+      while index < text.length
+        char = text[index]
+        if !quoted && char == "-" && text[index + 1] == "-"
+          index += 1 until index >= text.length || text[index] == "\n"
+          next
+        end
+        quoted = !quoted if char == "'"
+        if !quoted && char == ";"
+          result << current
+          current = +""
+        else
+          current << char
+        end
+        index += 1
+      end
+      result << current
+      result.map(&:strip).reject { |statement| statement.empty? || statement.start_with?("USE ") }
     end
-
     def reset!(client:)
       statements.each { |statement| client.query(statement) }
     end

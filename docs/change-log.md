@@ -4,6 +4,32 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: Snowflake token, checkpoint race and the demo SQL splitter (S7, S8, S12)
+
+### Why this change
+
+A Snowflake client kept the token it was built with, so a long-lived client sent an expired token (S7). Backfill checkpoint creation had no race handling, while job runs already did (S8). The demo SQL splitter cut statements at any ';' or '--', including inside quoted literals (S12).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `snowflake/client_test`: a client that outlives one token sends the renewed token | `Bearer token-1` sent twice | `Client#authorize` sets the header per request; the connection no longer holds a token |
+| `braze/backfill_test`: a backfill that loses the checkpoint race adopts the checkpoint | `RecordNotUnique` raised | `ApplicationRecord.find_or_create_by_safely!`, used by `JobRun` and `Backfill` |
+| `warehouse/demo_schema_test`: a ';' or '--' inside a quoted literal stays in its statement | the statement was cut at the literal | `DemoSchema.statements` reads comments and semicolons only outside quotes |
+
+Also: `Snowflake::Jwt` uses `Time.current`, matching the rest of the app.
+
+Counts: 3 new tests (snowflake, backfill, demo schema).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Snowflake, Braze, warehouse, model and job tests (WSL) | 117 runs, 0 failures |
+| RuboCop on touched files | No offenses |
+
+---
 ## 2026-12-20: launch ramp runbook and ramp range in the desired state (#27)
 
 ### Why this change
