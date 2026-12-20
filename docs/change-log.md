@@ -4,6 +4,30 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: Braze sending fixes from the codebase audit (S1, S4, S5, S9)
+
+### Why this change
+
+The codebase audit found four Braze defects: an unreadable 2xx response was recorded as sent (S1); a delivery whose record was removed before retries ran out could not be marked failed (S4); a removed restaurant made the unsaved and viewed payloads raise (S5); and the delivery key rule was written twice (S9).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `client_test`: a 2xx body that is not JSON raises `PermanentError` with the raw body | `Braze::PermanentError expected but nothing was raised` | `Client#parse` raises instead of returning `{}` |
+| `track_job_test`: retries running out after the record was removed still marks the delivery failed | `NoMethodError` in `mark_failed!` | The identifier comes from the GlobalID when the record is gone; keys built by `BrazeDelivery.key_for` |
+| `payloads_test`: viewed and unsaved events omit `restaurant_id` when the restaurant was removed | `NoMethodError: undefined method 'key' for nil` | `Payloads.event_restaurant_properties` |
+
+Counts: 3 new tests in `test/lib/braze`, `test/jobs/braze` and `test/lib/braze/payloads_test.rb`.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Braze and track job tests (WSL) | 40 runs, 0 failures |
+| RuboCop on touched files | No offenses |
+
+---
 ## 2026-12-20: launch ramp runbook and ramp range in the desired state (#27)
 
 ### Why this change

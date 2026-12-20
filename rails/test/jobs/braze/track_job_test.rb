@@ -125,4 +125,17 @@ class TrackJobTest < ActiveJob::TestCase
     assert_equal first.payloads.first, second.payloads.first
     assert_equal 38, second.payloads.first["purchases"].first["price"]
   end
+
+  test "retries running out after the record was removed still marks the delivery failed" do
+    client = FakeClient.new(error: Braze::RetryableError.new("Braze returned 503"))
+    Braze::Client.stub(:new, client) do
+      Braze::TrackJob.perform_now("restaurant_saved", @gid)
+    end
+    @saved.destroy!
+
+    Braze::TrackJob.new("restaurant_saved", @gid).mark_failed!(Braze::RetryableError.new("503"), "retries exhausted: 503")
+
+    assert_equal "failed", BrazeDelivery.sole.status
+    assert_equal "retries exhausted: 503", BrazeDelivery.sole.last_error
+  end
 end

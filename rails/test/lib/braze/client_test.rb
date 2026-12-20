@@ -93,4 +93,12 @@ class BrazeClientTest < ActiveSupport::TestCase
     assert_equal "success", result["message"]
     assert_equal errors, result["errors"]
   end
+
+  test "a 2xx body that is not JSON is a permanent error with the raw body, not an empty success" do
+    stub_request(:post, TRACK_URL).to_return(status: 200, body: "<html>gateway</html>")
+
+    error = assert_raises(Braze::PermanentError) { http_client.track(PAYLOAD) }
+
+    assert_includes error.message, "<html>gateway</html>"
+  end
 end

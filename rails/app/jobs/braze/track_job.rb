@@ -36,10 +36,13 @@ module Braze
     end
 
     # Called by retry_on once the attempts run out. Keeps the delivery visible as failed.
+    # A record removed in the meantime still has its key: only events can be removed, since transactions
+    # can't be deleted in the app, so the record id in the GlobalID is the identifier.
     def mark_failed!(_error, message)
       kind, record_gid = arguments
-      record = GlobalID::Locator.locate(record_gid)
-      BrazeDelivery.find_by!(idempotency_key: idempotency_key(kind, record))
+      record = locate(record_gid)
+      identifier = record ? BrazeDelivery.identifier_for(kind, record) : GlobalID.parse(record_gid).model_id
+      BrazeDelivery.find_by!(idempotency_key: BrazeDelivery.key_for(kind, identifier))
                    .update!(status: "failed", last_error: message)
     end
 
@@ -67,8 +70,7 @@ module Braze
     end
 
     def idempotency_key(kind, record)
-      identifier = kind == "purchase" ? record.transaction_key : record.id
-      "#{kind}:#{identifier}"
+      BrazeDelivery.key_for(kind, BrazeDelivery.identifier_for(kind, record))
     end
   end
 end
