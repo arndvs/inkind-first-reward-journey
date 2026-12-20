@@ -34,4 +34,14 @@ class WarehouseDemoSchemaTest < ActiveSupport::TestCase
 
     assert_equal [ "INSERT INTO t VALUES ('a; b -- c')", "SELECT 1" ], Warehouse::DemoSchema.statements(text)
   end
+
+  test "the Rails demo view and the contract's section 4 view match the Braze view in sql/01" do
+    view = /CREATE OR REPLACE VIEW braze_first_reward_attributes.*?;/m
+    normalize = ->(text) { text[view].gsub(/--[^\n]*/, "").gsub(/\s+/, " ").strip }
+
+    braze = normalize.(File.read(Rails.root.join("..", "sql", "01_braze_view.sql")))
+
+    assert_equal braze, normalize.(File.read(Rails.root.join("..", "sql", "10_rails_demo_schema.sql")))
+    assert_equal braze, normalize.(File.read(Rails.root.join("..", "01-data-contract.md")))
+  end
 end
