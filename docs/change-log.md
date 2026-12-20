@@ -9,6 +9,11 @@ Each change is recorded with the process stage that found it, the failing test f
 ### Why this change
 
 The codebase audit found four Braze defects: an unreadable 2xx response was recorded as sent (S1); a delivery whose record was removed before retries ran out could not be marked failed (S4); a removed restaurant made the unsaved and viewed payloads raise (S5); and the delivery key rule was written twice (S9).
+## 2026-12-20: payment cap, money formatting and the save race (S2, S6, S10)
+
+### Why this change
+
+The codebase audit found a payment the app accepts but the warehouse can't store: a subtotal above the NUMBER(10,2) limit fails its export batch and blocks every later export (S2). Money had two formatting paths (S10). A double-submitted save could return a server error (S6).
 
 ### Red and green
 
@@ -19,12 +24,18 @@ The codebase audit found four Braze defects: an unreadable 2xx response was reco
 | `payloads_test`: viewed and unsaved events omit `restaurant_id` when the restaurant was removed | `NoMethodError: undefined method 'key' for nil` | `Payloads.event_restaurant_properties` |
 
 Counts: 3 new tests in `test/lib/braze`, `test/jobs/braze` and `test/lib/braze/payloads_test.rb`.
+| `txn_test`: a subtotal or tip above ,999,999.99 is refused | the payment validated | `Txn::MAX_CENTS` in the subtotal and tip validations |
+| `money_format_test`: `decimal` keeps two places | `NoMethodError: undefined method 'decimal'` | `MoneyFormat.decimal`, used by the minimum-spend message; `number` uses `dollars` |
+| `saved_restaurants_test`: a save that loses the insert race shows a message | `ActiveRecord::RecordNotUnique` (server error) | `create` rescues `RecordNotUnique` and renders "already saved" |
+
+Counts: 4 new tests (txn, money format, saved restaurants).
 
 ### Verification
 
 | Check | Result |
 |---|---|
 | Braze and track job tests (WSL) | 40 runs, 0 failures |
+| Model, money, save and Braze tests (WSL) | 50 runs, 0 failures |
 | RuboCop on touched files | No offenses |
 
 ---

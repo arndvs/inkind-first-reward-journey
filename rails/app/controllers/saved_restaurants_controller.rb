@@ -17,5 +17,8 @@ class SavedRestaurantsController < ApplicationController
     else
       render_user_page_with_errors(user, saved.errors.full_messages)
     end
+  # A concurrent save of the same restaurant can pass validation and then lose the insert to the unique index.
+  rescue ActiveRecord::RecordNotUnique
+    render_user_page_with_errors(user, [ "#{restaurant.name} is already saved." ])
   end
 end
