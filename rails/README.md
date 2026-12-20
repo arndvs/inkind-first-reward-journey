@@ -84,7 +84,7 @@ bin/rubocop
 bin/brakeman --no-pager
 ```
 
-All HTTP goes through WebMock, so the tests need no Snowflake or Braze credentials. CI (`.github/workflows/rails-tests.yml`) runs the same three checks with no secrets.
+All HTTP goes through WebMock, so the tests need no Snowflake or Braze credentials. CI (`.github/workflows/rails-tests.yml`) runs `bin/rails db:prepare test`, Brakeman and RuboCop with no secrets. `bin/ci` is the full local run: it adds bundler-audit, the importmap audit and the seeds replant.
 
 ## Layout
 
