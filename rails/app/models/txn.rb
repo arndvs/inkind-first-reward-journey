@@ -23,7 +23,7 @@ class Txn < ApplicationRecord
 
     reward = Reward.referral_welcome.unredeemed.find_by(user: user)
     if reward.nil?
-      errors.add(:base, "This user has no unused referral reward")
+      errors.add(:base, Reward::NO_UNUSED_REWARD)
       return
     end
 

@@ -1,22 +1,9 @@
 """What the bundle gives a person doing the trial by hand: the renamed Catalog file, the trial stub for
 ik_get_nearby, the preference-center swap that only the trial body gets, and the checklist order."""
 import re
-import subprocess
-import sys
-
-import pytest
 
 from fixtures import CASES
-from harness import BLOCKS, LIQUID_DIR, render
-
-TOOL = LIQUID_DIR / "tools" / "braze_bundle.py"
-BUILD = LIQUID_DIR / "build" / "braze-bundle"
-
-
-@pytest.fixture(scope="session")
-def bundle():
-    subprocess.run([sys.executable, str(TOOL)], check=True)
-    return BUILD
+from harness import BLOCKS, render
 
 
 def test_catalog_file_is_named_after_the_catalog(bundle):

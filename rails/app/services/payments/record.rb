@@ -4,13 +4,19 @@ module Payments
   # rails/ARCHITECTURE.md section 6.6.
   #
   # Order: check the reward, save the transaction (validations run), then redeem the reward.
+  #
+  # Two payments can both read the reward as unused before either redeems it, so the validation alone
+  # can't stop a double spend. The redeem is one conditional update that takes the reward only while
+  # it is still unused; if another payment got there first, this one is refused and rolled back.
   class Record
     def self.call(**attributes)
       new(**attributes).call
     end
 
+    # Takes the reward only if it is still unused. Returns true when this call took it, false when
+    # another payment already had. update_all skips timestamps, so updated_at is set here.
     def self.redeem_reward!(reward, at)
-      reward.update!(redeemed_at: at)
+      Reward.where(id: reward.id, redeemed_at: nil).update_all(redeemed_at: at, updated_at: at) == 1
     end
 
     def initialize(user:, restaurant:, subtotal_cents:, tip_cents: 0, use_reward: false)
@@ -36,7 +42,10 @@ module Payments
         )
         txn.save!(context: :app_payment)
 
-        self.class.redeem_reward!(reward, Time.current) if reward
+        if reward && !self.class.redeem_reward!(reward, Time.current)
+          txn.errors.add(:base, Reward::NO_UNUSED_REWARD)
+          raise ActiveRecord::RecordInvalid, txn
+        end
         txn
       end
     end

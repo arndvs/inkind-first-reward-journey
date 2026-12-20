@@ -80,7 +80,7 @@ Name the model `Txn` (table `transactions`) to avoid clashing with `ActiveRecord
 |---|---|
 | Ruby / Rails | Ruby 3.4 via Mise (pinned in `.ruby-version`), Rails 8.1 |
 | Generator | `rails new rails --name=inkind_rails --skip-git --skip-kamal --skip-thruster --skip-docker --skip-action-mailbox --skip-action-mailer --skip-action-text --skip-active-storage --skip-jbuilder --skip-system-test --skip-ci --skip-devcontainer`. Keep the asset pipeline, JavaScript, Hotwire and Solid Queue/Cache/Cable: Solid Queue's installer and Mission Control depend on them. The app can't be named `rails` (it clashes with the framework), hence `--name` |
-| `.gitignore` | `--skip-git` also skips `.gitignore`, so `rails/.gitignore` is written by hand with the Rails 8 defaults (`/config/master.key`, `/config/credentials/*.key`, `/db/*.sqlite3*`, `/storage/*`, `/log/*`, `/tmp/*`, `.env*`). Check with `git check-ignore -v rails/config/master.key` before any `git add` |
+| `.gitignore` | `--skip-git` also skips `.gitignore`, so `rails/.gitignore` is written by hand with the Rails 8 defaults (`/config/master.key`, `/config/credentials/*.key`, `/db/*.sqlite3*`, `/storage/*`, `/log/*`, `/tmp/*`, `.env*`). The secret scan in CI (`scripts/secret_scan.py`, `.github/workflows/secret-scan.yml`) fails any push that tracks a key file, an `.env` file or a private key |
 | Line endings | Repo-root `.gitattributes` with `* text=auto eol=lf`, `rails/.gitattributes` with `bin/* text eol=lf`, and `"files.eol": "\n"` in `.vscode/settings.json`. CRLF in `bin/` breaks the scripts under Linux |
 | Database | SQLite (Rails default) |
 | Jobs | Solid Queue in **development too**: `config.active_job.queue_adapter = :solid_queue` and `config.solid_queue.connects_to = { database: { writing: :queue } }`, with a `queue` database in the `development` block of `database.yml`. Run jobs inside Puma with `SOLID_QUEUE_IN_PUMA=1 bin/dev`, or on their own with `bin/jobs`. The test environment uses `:test` |
@@ -130,6 +130,7 @@ All times are stored in UTC. Money is integer cents; it's converted to `NUMBER(1
 | `app_events` | `user:references`, `event_name:string`, `restaurant:references` (nullable), `occurred_at:datetime`, `exported_at:datetime` | index `[exported_at]` |
 | `braze_deliveries` | `idempotency_key:string`, `user:references`, `endpoint:string`, `payload:json`, `status:string` (`pending`, `recorded`, `failed`), `attempts:integer` (default 0), `last_error:text`, `recorded_at:datetime`, timestamps | **unique `idempotency_key`** |
 | `cdi_watermarks` | `view_name:string`, `synced_through:datetime` | unique `view_name` |
+| `job_runs` | `name:string`, `first_started_at`, `last_started_at`, `last_success_at`, `last_failure_at` (datetimes), `last_error:text` | unique `name`. Written by `JobRun.record` around each `Warehouse::ExportJob` run; the warehouse page reads it (#28) |
 
 **Validations**
 
@@ -434,7 +435,7 @@ One commit per task, on `feature/rails-backend`. Each must leave `bin/rails test
 ## 11. Rules for the branch
 
 - Fictional data only: the ten sample users, `demo-` location IDs, `example.com` emails, and the repo's own sample images
-- Never commit `config/master.key`, a private key, `.env`, or the `liquid/build/` folder. Before every commit that adds files under `rails/`, run `git check-ignore -v rails/config/master.key`
+- Never commit `config/master.key`, a private key, `.env`, or the `liquid/build/` folder. The secret scan in CI fails a push that does; run `python scripts/secret_scan.py` locally to check first
 - Keep `config/master.key` backed up outside the repo. Without it, the encrypted credentials can't be read
 - Files are committed with LF line endings
 - Commit messages describe the code change only, in plain imperative English, with no trailers

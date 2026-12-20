@@ -4,6 +4,155 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-19: export heartbeat on the warehouse page (#28)
+
+### Why this change
+
+A failed export leaves its rows pending for the next run, and a stopped queue runs nothing, but nothing showed either. Found by the build-patterns reverse audit (fix plan #18, slice S10). Recorded as D-28.
+
+### Red and green
+
+The red commit ran in CI first: 158 runs, 9 errors and 1 failure, all in the 10 new tests (`uninitialized constant JobRun` and `Warehouse::ExportJob::OVERDUE_AFTER`; the never-run page text missing).
+
+| Red test | Green change |
+|---|---|
+| `job_run_test`: never run; ok within 25 minutes and overdue after; never succeeded is measured from the first start; a failure after a recent success isn't overdue on its own | `JobRun.status` |
+| `warehouse/export_job_test`: a success records start and success; a failure records time and error, keeps the last success and re-raises; the threshold matches the schedule in `config/recurring.yml` | `job_runs` table; `JobRun.record` wraps `Warehouse::ExportJob#perform`; `OVERDUE_AFTER = 25.minutes` |
+| `warehouse_test`: the page says when the export never ran, shows the last success, failure and error with an Overdue warning, and shows no warning when on time | "Export health" section on the warehouse page |
+
+Counts: 10 new Rails tests (148 to 158).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Rails tests (GitHub Actions) | 158 runs, 0 failures; Brakeman and RuboCop clean |
+
+### Files changed
+
+- Rails: `db/migrate/20261219100001_create_job_runs.rb`, `db/schema.rb` (written by hand to match the migration; the CI run loads it), `app/models/job_run.rb`, `app/jobs/warehouse/export_job.rb`, `app/controllers/warehouse_controller.rb`, `app/views/warehouse/show.html.erb`
+- Rails tests: `test/models/job_run_test.rb`, `test/jobs/warehouse/export_job_test.rb`, `test/integration/warehouse_test.rb`
+- Docs: `rails/ARCHITECTURE.md` §5, [decisions.md](decisions.md) D-28, this log, [verification.md](verification.md)
+
+---
+
+## 2026-12-19: redeem the reward with one conditional update (#19)
+
+### Why this change
+
+`Payments::Record` validated the reward as unused, then redeemed it in a separate update. Two payments made at the same time could both pass the validation and both spend the same reward. SQLite serialises writes, so the local tests never showed it; Postgres would. Found by the build-patterns reverse audit (fix plan #18, slice S1). Recorded as D-27.
+
+### Red and green
+
+The race can't be reproduced with two real transactions inside the test transaction, so it is tested in two parts. The red commit (`1cfdc14`) ran in CI before the fix.
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `record_test`: redeeming a reward that another payment redeemed after it was read takes nothing and reports it | `Expected: false, Actual: true` (the old redeem overwrote the first payment's `redeemed_at`) | `redeem_reward!` is `Reward.where(id:, redeemed_at: nil).update_all(redeemed_at:, updated_at:) == 1` |
+| `record_test`: a payment whose reward was taken by another payment is refused and changes nothing | `ActiveRecord::RecordInvalid expected but nothing was raised.` | `call` adds the "no unused referral reward" error and raises inside the transaction, so the payment rolls back and no purchase job is queued |
+
+Counts: 2 new Rails tests (146 to 148).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Rails tests | Run in GitHub Actions (this workspace can't install the gems). Red commit: 148 runs, 2 failures, both the new tests. Green: 148 runs, 0 failures; Brakeman and RuboCop clean |
+| Brakeman | 8.1.0 refused to run once 8.1.1 was out (`--ensure-latest`); 8.1.1 then reported CVE-2026-132825 in Ruby 3.4.12. Both fixed on this branch: Brakeman 8.1.1 and Ruby 3.4.13 |
+
+### Files changed
+
+- Rails: `app/services/payments/record.rb`, `app/models/txn.rb` (shares the error message constant), `Gemfile.lock` (Brakeman 8.1.1), `.ruby-version` (3.4.13), `README.md`
+- Rails tests: `test/services/payments/record_test.rb`
+- Docs: [journey-spec.md](journey-spec.md) §4 rules table, [decisions.md](decisions.md) D-27, this log, [verification.md](verification.md)
+
+---
+
+## 2026-12-19: secret scan in CI (#22)
+
+### Why this change
+
+Keeping keys out of git relied on running `git check-ignore` by hand before commits (`rails/ARCHITECTURE.md` §4 and §11). Found by the build-patterns reverse audit (fix plan #18, slice S4).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `scripts/test_secret_scan.py`: key files, `.env` files (not `.env.example`) and private-key headers are each caught, by path and line, in a throwaway git repo; output never contains the secret; untracked files are ignored | `ModuleNotFoundError: No module named 'secret_scan'` | `scripts/secret_scan.py` (standard library) and `.github/workflows/secret-scan.yml`, which runs the tests and then the scan on every push and pull request |
+
+The scanner and its tests were written in the same sitting; the red run above was made by running the tests without the scanner.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Secret scan tests | 6 passed |
+| Scan of this repo | Clean. A planted `rails/config/master.key` was reported and exited 1 |
+
+### Files changed
+
+- `scripts/secret_scan.py`, `scripts/test_secret_scan.py`, `.github/workflows/secret-scan.yml`
+- `rails/ARCHITECTURE.md` §4 and §11: the manual `check-ignore` step now points at the scan
+- Docs: this log, [verification.md](verification.md)
+
+---
+
+## 2026-12-19: fail when committed previews are stale (#21)
+
+### Why this change
+
+`liquid/previews/` is built from the blocks and fixtures and committed, but nothing checked it was rebuilt after a change. Found by the build-patterns reverse audit (fix plan #18, slice S3).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `test_previews_current.py`: the committed previews match a fresh build, and the check catches a missing, extra and edited preview | `TypeError: build() got an unexpected keyword argument 'out'` | `build_previews.build(out=...)`, default `liquid/previews/` |
+| Same test, after the green change | `missing from previews/: email-context-removed.html`, `push-context-removed.txt`; `out of date: index.html` | Previews rebuilt. The removed-context case added on 2026-11-06 had never been built into them |
+
+Counts: 2 new Liquid tests (185 to 187).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Liquid tests | 187 passed |
+
+### Files changed
+
+- `liquid/tests/build_previews.py`, `liquid/tests/test_previews_current.py`, `liquid/README.md`
+- Previews: `index.html` and the new `email-context-removed.html` and `push-context-removed.txt`. Screenshots unchanged
+- Docs: this log, [verification.md](verification.md)
+
+---
+
+## 2026-12-19: bundle tests build into a temporary folder (#20)
+
+### Why this change
+
+The Braze bundle tests ran `liquid/tools/braze_bundle.py`, which always wrote into `liquid/build/braze-bundle/` in the working tree. Running the tests replaced whatever bundle was there. Found by the build-patterns reverse audit (fix plan #18, slice S2).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `test_bundle.py`: `--out` writes only to the given folder and leaves `liquid/build/` as it was | `AssertionError: assert False` on `(out / "email_body.liquid").exists()`: the tool ignored `--out` and wrote to `liquid/build/` | `braze_bundle.main(out)` and an `--out` option, default unchanged; one session fixture in `conftest.py` builds into a temporary folder for `test_bundle.py`, `test_trial_body.py` and `test_trial_outputs.py` |
+
+Counts: 1 new Liquid test (184 to 185).
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Liquid tests | 185 passed; `liquid/build/` absent before and after the run |
+
+### Files changed
+
+- `liquid/tools/braze_bundle.py`, `liquid/tests/conftest.py`, `liquid/tests/test_bundle.py`, `liquid/tests/test_trial_body.py`, `liquid/tests/test_trial_outputs.py`
+- Docs: this log, [verification.md](verification.md)
+
+---
+
 ## 2026-11-06: remove a saved restaurant
 
 ### Why this change

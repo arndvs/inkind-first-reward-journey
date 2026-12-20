@@ -101,12 +101,13 @@ python -m pytest liquid/tests -v
 | File | Checks |
 |---|---|
 | `test_messages.py` | Each case's email and push: the right restaurant and links, escaped names, nearby picks as rows, both channels abort, push stays under `PUSH_MAX`, and every email has the unsubscribe, preferences, privacy, and terms links, the legal address, the preheader, the minimum callout, and the Outlook button |
+| `test_previews_current.py` | The committed `previews/` match a fresh build, file by file (HTML and push text; screenshots aren't checked), and the check reports a missing, extra or edited preview by name |
 | `test_parity.py` | The library's push matches `03-message.liquid` exactly in every case, abort reasons included |
 | `test_blocks.py` | Every block states its inputs and outputs and renders alone; no block hard-codes a color, spacing, or font size; each variant (button, callout, list) renders its own style; cards work with and without a photo; every image has alt text; footer images exist and social icons need a URL; the color scheme is light only; a different `ik_brand` restyles colors, spacing, and type across the gallery; `reward_ok` is set correctly |
 
 They run on every push that touches this folder or `03` ([`.github/workflows/liquid-tests.yml`](../.github/workflows/liquid-tests.yml)).
 
-To rebuild the previews, run `python liquid/tests/build_previews.py`. Add `--screenshots` for PNGs at 680px and 375px wide, which needs `pip install playwright && playwright install chromium`.
+To rebuild the previews, run `python liquid/tests/build_previews.py`; `test_previews_current.py` fails until you do. Add `--screenshots` for PNGs at 680px and 375px wide, which needs `pip install playwright && playwright install chromium`.
 
 ## Braze trial results
 

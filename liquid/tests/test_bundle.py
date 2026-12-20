@@ -5,18 +5,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from harness import BLOCKS, LIQUID_DIR
 
 TOOL = LIQUID_DIR / "tools" / "braze_bundle.py"
-BUILD = LIQUID_DIR / "build" / "braze-bundle"
-
-
-@pytest.fixture(scope="session")
-def bundle():
-    subprocess.run([sys.executable, str(TOOL)], check=True)
-    return BUILD
 
 
 def _load_tool():
@@ -24,6 +15,22 @@ def _load_tool():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _snapshot(folder):
+    """Every file under folder with its size and modification time, or None when the folder is absent."""
+    if not folder.exists():
+        return None
+    return {str(p.relative_to(folder)): (p.stat().st_size, p.stat().st_mtime_ns) for p in folder.rglob("*") if p.is_file()}
+
+
+def test_out_option_writes_only_to_the_given_folder(tmp_path):
+    # Tests build into a temporary folder, so running them never changes liquid/build/ in the working tree.
+    before = _snapshot(LIQUID_DIR / "build")
+    out = tmp_path / "bundle"
+    subprocess.run([sys.executable, str(TOOL), "--out", str(out)], check=True, capture_output=True)
+    assert (out / "email_body.liquid").exists()
+    assert _snapshot(LIQUID_DIR / "build") == before
 
 
 def test_bundle_covers_every_block(bundle):

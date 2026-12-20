@@ -1,12 +1,14 @@
 """Builds the files a person uploads to a Braze workspace by hand.
 
-Output: liquid/build/braze-bundle/ (git-ignored). Run from the repo root:
+Output: liquid/build/braze-bundle/ (git-ignored), or the folder given with --out. Run from the repo root:
 
     python liquid/tools/braze_bundle.py
+    python liquid/tools/braze_bundle.py --out /tmp/bundle
 
 Image paths in the Liquid point at ../images/. Braze can't read those, so they are
 rewritten to ASSET_BASE_URL, which defaults to this repo's raw GitHub images folder.
 """
+import argparse
 import csv
 import os
 import shutil
@@ -213,19 +215,22 @@ def build_guides(out):
     (out / "CHECKLIST.md").write_text(CHECKLIST, encoding="utf-8")
 
 
-def main():
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
-    count = build_blocks(OUT)
-    build_email_body(OUT)
-    build_trial_body(OUT)
-    build_trial_stub(OUT)
-    build_catalog(OUT)
-    build_users(OUT)
-    build_guides(OUT)
-    print(f"wrote {count} Content Blocks to {OUT}")
+def main(out=OUT):
+    out = Path(out)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    count = build_blocks(out)
+    build_email_body(out)
+    build_trial_body(out)
+    build_trial_stub(out)
+    build_catalog(out)
+    build_users(out)
+    build_guides(out)
+    print(f"wrote {count} Content Blocks to {out}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Build the Braze workspace bundle.")
+    parser.add_argument("--out", type=Path, default=OUT, help=f"output folder (default: {OUT})")
+    main(parser.parse_args().out)

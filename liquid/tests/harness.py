@@ -18,7 +18,7 @@ from liquid import Environment
 
 LIQUID_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = LIQUID_DIR.parent
-BLOCKS = {p.stem: p.read_text().rstrip("\n") for p in sorted((LIQUID_DIR / "blocks").glob("*/*.liquid"))}
+BLOCKS = {p.stem: p.read_text(encoding="utf-8").rstrip("\n") for p in sorted((LIQUID_DIR / "blocks").glob("*/*.liquid"))}
 BLOCK_LAYER = {p.stem: p.parent.name for p in (LIQUID_DIR / "blocks").glob("*/*.liquid")}
 
 
@@ -83,8 +83,8 @@ def render_or_abort(src, context, blocks=BLOCKS):
 
 
 def message(name):
-    return (LIQUID_DIR / "messages" / name).read_text()
+    return (LIQUID_DIR / "messages" / name).read_text(encoding="utf-8")
 
 
 def single_file_message():
-    return (REPO_DIR / "03-message.liquid").read_text()
+    return (REPO_DIR / "03-message.liquid").read_text(encoding="utf-8")

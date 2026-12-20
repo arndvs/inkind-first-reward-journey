@@ -1,5 +1,6 @@
 class Reward < ApplicationRecord
   REFERRAL_WELCOME = "referral_welcome".freeze
+  NO_UNUSED_REWARD = "This user has no unused referral reward".freeze
 
   belongs_to :user
 

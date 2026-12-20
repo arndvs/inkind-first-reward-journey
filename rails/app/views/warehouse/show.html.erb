@@ -18,3 +18,22 @@
 </table>
 
 <%= button_to "Run export now", warehouse_export_path, method: :post %>
+
+<h2>Export health</h2>
+<% case @export_status %>
+<% when :never_run %>
+  <p><mark>The export has never run. Check that <code>bin/jobs</code> is running.</mark></p>
+<% when :overdue %>
+  <p><mark>Overdue: no successful export in the last <%= Warehouse::ExportJob::OVERDUE_AFTER.in_minutes.to_i %> minutes. Check that <code>bin/jobs</code> is running and read the last error below.</mark></p>
+<% end %>
+<% if @export_run %>
+  <table>
+    <tbody>
+      <tr><th>Last success</th><td><%= @export_run.last_success_at&.utc&.to_s || "never" %></td></tr>
+      <tr><th>Last failure</th><td><%= @export_run.last_failure_at&.utc&.to_s || "none" %></td></tr>
+      <% if @export_run.last_error.present? %>
+        <tr><th>Last error</th><td><code><%= @export_run.last_error_class %></code></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

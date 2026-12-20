@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_02_110001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_100001) do
   create_table "app_events", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "event_name", null: false
@@ -43,6 +43,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_02_110001) do
     t.string "view_name", null: false
     t.datetime "synced_through"
     t.index ["view_name"], name: "index_cdi_watermarks_on_view_name", unique: true
+  end
+
+  create_table "job_runs", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "first_started_at"
+    t.datetime "last_started_at"
+    t.datetime "last_success_at"
+    t.datetime "last_failure_at"
+    t.text "last_error"
+    t.index ["name"], name: "index_job_runs_on_name", unique: true
   end
 
   create_table "restaurants", force: :cascade do |t|

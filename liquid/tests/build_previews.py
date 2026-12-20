@@ -92,41 +92,42 @@ def gallery_page(blocks=None):
             + "".join(rows) + "</table></body></html>")
 
 
-def build(screenshots=False):
-    PREVIEWS.mkdir(exist_ok=True)
+def build(screenshots=False, out=PREVIEWS):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
     email, push = message("first_reward.email.liquid"), message("first_reward.push.liquid")
     items = []
     for name, context in CASES.items():
         email_out = render_or_abort(email, context)
         push_out = render_or_abort(push, context).strip()
-        (PREVIEWS / f"push-{name}.txt").write_text(push_out + "\n")
+        (out / f"push-{name}.txt").write_text(push_out + "\n", encoding="utf-8", newline="\n")
         if email_out.startswith("ABORT"):
             items.append(f"<li><b>{name}</b>: {html.escape(email_out)}</li>")
         else:
-            (PREVIEWS / f"email-{name}.html").write_text(email_out)
+            (out / f"email-{name}.html").write_text(email_out, encoding="utf-8", newline="\n")
             items.append(f'<li><a href="email-{name}.html"><b>{name}</b></a>: push &ldquo;{html.escape(push_out)}&rdquo;</li>')
-    (PREVIEWS / "component-gallery.html").write_text(gallery_page())
-    (PREVIEWS / "index.html").write_text(
+    (out / "component-gallery.html").write_text(gallery_page(), encoding="utf-8", newline="\n")
+    (out / "index.html").write_text(
         '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Previews</title></head>'
         '<body style="font:16px/1.6 Arial;max-width:760px;margin:32px auto;padding:0 16px">'
         '<h1>First-reward previews</h1><p><a href="component-gallery.html">Component gallery</a>: each block rendered alone.</p>'
         "<h2>Cases</h2><ul>" + "".join(items) + "</ul></body></html>")
     if screenshots:
         from playwright.sync_api import sync_playwright
-        out = PREVIEWS / "screenshots"
-        out.mkdir(exist_ok=True)
+        shots = out / "screenshots"
+        shots.mkdir(exist_ok=True)
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": 680, "height": 900})
             for name in ["email-saved-restaurant", "email-nearby-picks", "email-generic"]:
-                page.goto((PREVIEWS / f"{name}.html").as_uri(), wait_until="networkidle")
-                page.screenshot(path=str(out / f"{name}.png"), full_page=True)
+                page.goto((out / f"{name}.html").as_uri(), wait_until="networkidle")
+                page.screenshot(path=str(shots / f"{name}.png"), full_page=True)
             page.set_viewport_size({"width": 375, "height": 812})
             for name in ["email-saved-restaurant", "email-nearby-picks"]:
-                page.goto((PREVIEWS / f"{name}.html").as_uri(), wait_until="networkidle")
-                page.screenshot(path=str(out / f"{name}-mobile.png"), full_page=True)
+                page.goto((out / f"{name}.html").as_uri(), wait_until="networkidle")
+                page.screenshot(path=str(shots / f"{name}-mobile.png"), full_page=True)
             browser.close()
-    print(f"Wrote previews to {PREVIEWS}")
+    print(f"Wrote previews to {out}")
 
 
 if __name__ == "__main__":
