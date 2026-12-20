@@ -45,7 +45,7 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 
    [![Watch a payment flow from Rails to Snowflake](sql/rails-video-thumbnail.jpg)](https://youtu.be/ZBk5Az8jVrs)
 
-## What the Braze trial taught me
+## What the Braze trial taught me (expired 2026-12-20; historical)
 
 Loading the setup into a trial workspace by hand turned up limits the docs don't make obvious:
 
@@ -55,7 +55,7 @@ Loading the setup into a trial workspace by hand turned up limits the docs don't
 - **`:retry` aborts the message after five failed attempts**, so the optional nearby call doesn't use it. Retry only what the message can't do without.
 - **The trial caps Content Blocks**, so the 17 blocks were cut to 8 for the trial.
 
-Details in [`liquid/README.md`](./liquid/README.md#braze-trial-results).
+Details in [`liquid/README.md`](./liquid/README.md#braze-trial-results). The trial workspace expired on 2026-12-20; this section is kept as history.
 
 ## How it was built
 
