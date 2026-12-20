@@ -13,6 +13,8 @@ How to rerun each check in this repo, the last recorded result, and what was not
 |
 | Secret scan and its tests | `python -m unittest discover -s scripts` then `python scripts/secret_scan.py` | 6 tests passed; scan clean | 2026-12-19 | Yes (Linux, Python 3.12) |
 | Warehouse checks | Run `sql/00`, `sql/01`, `sql/02`, then `sql/03_checks.sql` in a Snowflake worksheet | 11 of 11 (per `sql/results/`; not re-run here) | Recorded earlier | No |
+| Canvas desired state, drift check and ramp | `python -m pytest braze -q` | 11 passed | 2026-12-20 | Yes (Windows, Python 3.13) |
+| Measurement fixture and checks (`sql/05` then `sql/04`) | Snowflake, not run here | Not run | 2026-12-20 | No (S13) |
 | Braze trial render | Preview in the Braze trial workspace (`liquid/README.md`) | Recorded in `liquid/README.md` | Recorded earlier | No |
 
 ## Environment for the Liquid run
