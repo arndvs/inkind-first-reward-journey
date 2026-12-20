@@ -4,7 +4,34 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
-## 2026-12-20: measurement of matured entrants, with a fixture and checks (#25)
+## 2026-12-20: drift check between the desired Canvas and an export (#26)
+
+### Why this change
+
+The desired Canvas in `braze/canvases/` could drift from what Braze runs, with nothing to say so. The export shape (`GET /canvas/details`) carries the entry event, the entry filters, the custom exit events and the steps, so the check compares those. Recorded as D-38 in the fix plan (#18, slice S8).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `braze/test_drift.py`: a matching export is silent; a removed entry filter, a changed entry event and a re-added control split are each named; the CLI exits 0 on a match and 1 on drift | `ModuleNotFoundError: No module named 'drift'` (collection error) | `braze/drift.py` with a pure `compare(desired, exported)` and a CLI; fictional fixture `braze/fixtures/canvas_export_example.json` with its README |
+
+Counts: 6 new tests in `braze/` (4 to 10).
+
+Not checked, and why: delay times, the conversion window and re-entry are not in the export shape (D-38, G-08). The planted-drift list in #26 asked for a changed delay and conversion window; those can't be checked from the export and are not in the test set.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `python -m pytest braze -q` (Windows, Python 3.13) | 10 passed |
+
+### Files changed
+
+- `braze/drift.py`, `braze/test_drift.py`, `braze/fixtures/canvas_export_example.json`, `braze/fixtures/README.md`
+- Docs: `docs/decisions.md` D-38, `docs/gaps.md` G-15 (partly done), `docs/verification.md`, this log
+
+---## 2026-12-20: measurement of matured entrants, with a fixture and checks (#25)
 
 ### Why this change
 

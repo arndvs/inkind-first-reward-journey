@@ -1,0 +1,35 @@
+{
+  "name": "first_reward_saved",
+  "description": "Fictional export matching braze/canvases/first_reward_saved.json",
+  "archived": false,
+  "draft": false,
+  "enabled": true,
+  "schedule_type": "action_based",
+  "channels": ["email", "push"],
+  "steps": [
+    {"name": "Wait until 4:30 PM local", "type": "delay", "id": "step_wait_dinner", "next_step_ids": ["step_first_nudge"], "next_paths": [{"name": null, "next_step_id": "step_first_nudge"}], "channels": []},
+    {"name": "First nudge", "type": "push", "id": "step_first_nudge", "next_step_ids": ["step_purchase_check"], "next_paths": [{"name": null, "next_step_id": "step_purchase_check"}], "channels": ["push", "email"]},
+    {"name": "Purchase within 3 days", "type": "action_path", "id": "step_purchase_check", "next_step_ids": ["step_wait_friday"], "next_paths": [{"name": "No purchase", "next_step_id": "step_wait_friday"}], "channels": []},
+    {"name": "Wait until Friday 4:30 PM local", "type": "delay", "id": "step_wait_friday", "next_step_ids": ["step_follow_up"], "next_paths": [{"name": null, "next_step_id": "step_follow_up"}], "channels": []},
+    {"name": "Follow-up", "type": "email", "id": "step_follow_up", "next_step_ids": [], "next_paths": [], "channels": ["email", "push"]}
+  ],
+  "entry_rules": {
+    "audience": {
+      "AND": [
+        {"custom_attributes_filter": {"custom_attribute_field_name": "first_reward_amount", "comparison": "greater_than", "value": 0}},
+        {"custom_attributes_filter": {"custom_attribute_field_name": "first_transaction_at", "comparison": "is_blank"}},
+        {"custom_attributes_filter": {"custom_attribute_field_name": "experiment_bucket", "comparison": "greater_than_or_equal", "value": 10}}
+      ]
+    },
+    "events": {
+      "OR": [
+        {"performed_custom_event": {"custom_event_name": "restaurant_saved"}}
+      ]
+    }
+  },
+  "exit_rules": {
+    "audience": null,
+    "events": null
+  },
+  "last_edited_by": "example@example.com"
+}
