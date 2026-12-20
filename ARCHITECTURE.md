@@ -157,8 +157,8 @@ The same thing happens with a record that's only an hour late, if a sync runs in
 
 ```mermaid
 flowchart LR
-    PR(["Pull request"]) --> L["Liquid tests<br/>pytest: 189 tests<br/>blocks, messages, parity,<br/>nesting, golden cards"]
-    PR --> R["Rails tests<br/>189 tests<br/>+ Brakeman + RuboCop"]
+    PR(["Pull request"]) --> L["Liquid tests<br/>pytest: 165 tests<br/>blocks, messages, parity,<br/>nesting, golden cards"]
+    PR --> R["Rails tests<br/>190 tests<br/>+ Brakeman + RuboCop"]
     L --> MERGE{"All green?"}
     R --> MERGE
     MERGE -- "yes" --> MAIN(["Merge"])
