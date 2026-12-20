@@ -4,7 +4,36 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
-## 2026-12-20: Canvas desired state with a bucket holdout, no control split (#24)
+## 2026-12-20: backfill saved restaurants in paced, resumable batches (#30)
+
+### Why this change
+
+Existing users never had their saved restaurants sent to Braze, so the profile attribute was empty for them (G-07). The backfill had to send at most 75 users a request, pause between requests, and resume after a failure without sending anyone twice. Recorded as D-37 in the fix plan (#18, slice S12).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `test/lib/braze/backfill_test.rb`: at most 75 per request; saved keys carried; pacing between requests; a rerun after a failed request resumes without resending; a finished backfill sends nothing; record mode makes no network call | `NameError: uninitialized constant Braze::Backfill` | `Braze::Backfill` with `BackfillCheckpoint`; the attribute builder moves to `Payloads.saved_restaurants_attribute` and is shared with the save and unsave events |
+
+Counts: 6 new Rails tests (168 to 174).
+
+Braze's rate-limit page was checked on 2026-12-20. The live run needs http mode, which has not been verified against a workspace, because the Braze trial has expired.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Rails tests (WSL) | 174 runs, 0 failures, 0 errors |
+| RuboCop and Brakeman | No offenses; 0 security warnings |
+
+### Files changed
+
+- Rails: `app/lib/braze/backfill.rb`, `app/models/backfill_checkpoint.rb`, `app/lib/braze/payloads.rb`, `db/migrate/20261220120001_create_backfill_checkpoints.rb`, `db/schema.rb`
+- Rails tests: `test/lib/braze/backfill_test.rb`
+- Docs: this log, [decisions.md](decisions.md) D-37, [gaps.md](gaps.md) G-07, [verification.md](verification.md)
+
+---## 2026-12-20: Canvas desired state with a bucket holdout, no control split (#24)
 
 ### Why this change
 

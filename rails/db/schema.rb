@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_120001) do
   create_table "app_events", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "event_name", null: false
@@ -22,6 +22,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100001) do
     t.index ["exported_at"], name: "index_app_events_on_exported_at"
     t.index ["restaurant_id"], name: "index_app_events_on_restaurant_id"
     t.index ["user_id"], name: "index_app_events_on_user_id"
+  end
+
+  create_table "backfill_checkpoints", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "last_user_id"
+    t.datetime "finished_at"
+    t.index ["name"], name: "index_backfill_checkpoints_on_name", unique: true
   end
 
   create_table "braze_deliveries", force: :cascade do |t|

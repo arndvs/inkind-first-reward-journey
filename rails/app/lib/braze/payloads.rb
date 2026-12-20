@@ -9,10 +9,9 @@ module Braze
 
     def restaurant_saved(saved_restaurant)
       user = saved_restaurant.user
-      keys = saved_restaurant_keys(user)
 
       {
-        "attributes" => [ { "external_id" => user.external_id, "saved_restaurants" => keys } ],
+        "attributes" => [ saved_restaurants_attribute(user) ],
         "events" => [
           {
             "external_id" => user.external_id,
@@ -29,10 +28,9 @@ module Braze
 
     def restaurant_unsaved(app_event)
       user = app_event.user
-      keys = saved_restaurant_keys(user)
 
       {
-        "attributes" => [ { "external_id" => user.external_id, "saved_restaurants" => keys } ],
+        "attributes" => [ saved_restaurants_attribute(user) ],
         "events" => [
           {
             "external_id" => user.external_id,
@@ -81,6 +79,10 @@ module Braze
     end
 
     # The user's restaurant keys in save order. A removed restaurant is absent, so an unsave sends the remaining list.
+    def saved_restaurants_attribute(user)
+      { "external_id" => user.external_id, "saved_restaurants" => saved_restaurant_keys(user) }
+    end
+
     def saved_restaurant_keys(user)
       user.saved_restaurants.includes(:restaurant).order(:created_at, :id).map { |saved| saved.restaurant.key }
     end
