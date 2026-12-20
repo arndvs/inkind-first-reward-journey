@@ -61,6 +61,21 @@ Counts: 1 new test (resend), 2 updated.
 | Snowflake, Braze, warehouse, model and job tests (WSL) | 117 runs, 0 failures |
 | Resend and Braze job tests (WSL) | 14 runs, 0 failures |
 | RuboCop on touched files | No offenses |
+## 2026-12-20: remove scaffold files and record the local-only posture (S12, S13)
+
+### Why this change
+
+The codebase audit found scaffold files nothing uses: the PWA views with no route, an unused Stimulus controller, and an empty helper. The repo also needs to say plainly that its console is for local use only.
+
+### Red and green
+
+Documentation and file removal have no test to fail first. The suite is the check: the removed files had no references, so the suite should pass unchanged.
+
+| Change | Check |
+|---|---|
+| Delete `views/pwa/*`, `javascript/controllers/hello_controller.js`, `helpers/application_helper.rb` | No references in `rails/`; full suite below |
+| README warning, gaps G-25 and G-26 | Each gap names its file and its fix |
+| Decisions D-41, D-42, D-43 | Record the cap, the resend rule and the local-only posture |
 
 ---
 ## 2026-12-20: launch ramp runbook and ramp range in the desired state (#27)
