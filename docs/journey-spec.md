@@ -139,7 +139,7 @@ Featured only while the profile still lists the restaurant, or when the profile 
 ### Console (operator)
 
 - **Shows:** user list (reward state, saves, paid, delivery count); user detail (payments, outbox); warehouse export status and CDI preview.
-- **Can do:** record a payment; resend a delivery; export to Snowflake; mark CDI synced.
+- **Can do:** record a payment; resend a delivery; export to Snowflake; reconcile against the warehouse; mark CDI synced.
 - **Goes to:** between users, deliveries, warehouse, and background jobs.
 - **Scope:** internal. Not part of any demonstration of the customer experience.
 
