@@ -4,6 +4,30 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: refuse to re-send a delivery Braze already recorded (S3)
+
+### Why this change
+
+The Re-send button on the deliveries page said "Re-send queued" for a delivery that was already recorded. The job then did nothing, so the page claimed a send that never happened (audit: deliveries_controller.rb).
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `resend_delivery_test`: re-sending a recorded delivery refuses with a message and queues nothing | the redirect said "Re-send queued" and a job was queued | `DeliveriesController#resend` refuses a recorded delivery with an alert |
+
+Two existing tests were updated to match the new rule: a double click on a recorded delivery now queues nothing, and the deleted-record test uses a failed delivery, since a recorded one now hits the earlier check.
+
+Counts: 1 new test (resend), 2 updated.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Resend and Braze job tests (WSL) | 14 runs, 0 failures |
+| RuboCop on touched files | No offenses |
+
+---
 ## 2026-12-20: launch ramp runbook and ramp range in the desired state (#27)
 
 ### Why this change
