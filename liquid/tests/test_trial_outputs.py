@@ -6,7 +6,6 @@ from fixtures import CASES
 from harness import BLOCKS, render
 
 
-
 def test_catalog_file_is_named_after_the_catalog(bundle):
     # Braze fills in a Catalog's name from its file name, so the file is named for the Catalog it becomes.
     assert (bundle / "restaurants.csv").exists()
