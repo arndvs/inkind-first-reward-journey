@@ -3,7 +3,7 @@
     python scripts/secret_scan.py          scan the files git tracks in this repo
 
 It lists tracked files with `git ls-files` and reports, by path (and line, for contents):
-  - key files: a name ending master.key, .key, .p8 or .pem
+  - key files: a name ending .key, .p8 or .pem (this includes master.key)
   - environment files: .env or .env.<anything>, except .env.example
   - a private-key header inside any file
 
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-KEY_SUFFIXES = ("master.key", ".key", ".p8", ".pem")
+KEY_SUFFIXES = (".key", ".p8", ".pem")
 ENV_ALLOWED = {".env.example"}
 # Built in pieces so this file doesn't contain the header it looks for.
 PRIVATE_KEY_HEADER = re.compile(rb"-----BEGIN [A-Z0-9 ]*" + b"PRIVATE" + rb" KEY-----")
