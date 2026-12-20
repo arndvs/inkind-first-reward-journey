@@ -19,6 +19,11 @@ The codebase audit found a payment the app accepts but the warehouse can't store
 ### Why this change
 
 A Snowflake client kept the token it was built with, so a long-lived client sent an expired token (S7). Backfill checkpoint creation had no race handling, while job runs already did (S8). The demo SQL splitter cut statements at any ';' or '--', including inside quoted literals (S12).
+## 2026-12-20: refuse to re-send a delivery Braze already recorded (S3)
+
+### Why this change
+
+The Re-send button on the deliveries page said "Re-send queued" for a delivery that was already recorded. The job then did nothing, so the page claimed a send that never happened (audit: deliveries_controller.rb).
 
 ### Red and green
 
@@ -41,6 +46,11 @@ Counts: 4 new tests (txn, money format, saved restaurants).
 Also: `Snowflake::Jwt` uses `Time.current`, matching the rest of the app.
 
 Counts: 3 new tests (snowflake, backfill, demo schema).
+| `resend_delivery_test`: re-sending a recorded delivery refuses with a message and queues nothing | the redirect said "Re-send queued" and a job was queued | `DeliveriesController#resend` refuses a recorded delivery with an alert |
+
+Two existing tests were updated to match the new rule: a double click on a recorded delivery now queues nothing, and the deleted-record test uses a failed delivery, since a recorded one now hits the earlier check.
+
+Counts: 1 new test (resend), 2 updated.
 
 ### Verification
 
@@ -49,6 +59,7 @@ Counts: 3 new tests (snowflake, backfill, demo schema).
 | Braze and track job tests (WSL) | 40 runs, 0 failures |
 | Model, money, save and Braze tests (WSL) | 50 runs, 0 failures |
 | Snowflake, Braze, warehouse, model and job tests (WSL) | 117 runs, 0 failures |
+| Resend and Braze job tests (WSL) | 14 runs, 0 failures |
 | RuboCop on touched files | No offenses |
 
 ---

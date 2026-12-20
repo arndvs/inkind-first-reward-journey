@@ -46,13 +46,20 @@ class ResendDeliveryTest < ActionDispatch::IntegrationTest
     assert_equal "recorded", @delivery.reload.status
   end
 
-  test "clicking Re-send twice before the jobs run still leaves one delivery" do
+  test "clicking Re-send twice before the jobs run queues nothing, because the delivery is already recorded" do
     2.times { post resend_delivery_path(@delivery) }
-    assert_equal 2, enqueued_jobs.size
 
-    perform_enqueued_jobs
-
+    assert_equal 0, enqueued_jobs.size
     assert_equal 1, BrazeDelivery.count
+  end
+
+  test "re-sending a delivery Braze already recorded refuses with a message and queues nothing" do
+    assert_no_enqueued_jobs do
+      post resend_delivery_path(@delivery)
+    end
+
+    assert_redirected_to deliveries_path
+    assert_equal "This delivery was already sent to Braze, so nothing was re-sent.", flash[:alert]
   end
 
   test "re-sending a recorded delivery makes no Braze call" do
@@ -86,6 +93,7 @@ class ResendDeliveryTest < ActionDispatch::IntegrationTest
   end
 
   test "a delivery whose record was deleted says so and enqueues nothing" do
+    @delivery.update!(status: "failed")
     @saved.destroy!
 
     assert_no_enqueued_jobs do
