@@ -100,13 +100,13 @@ def build(screenshots=False, out=PREVIEWS):
     for name, context in CASES.items():
         email_out = render_or_abort(email, context)
         push_out = render_or_abort(push, context).strip()
-        (out / f"push-{name}.txt").write_text(push_out + "\n")
+        (out / f"push-{name}.txt").write_text(push_out + "\n", encoding="utf-8", newline="\n")
         if email_out.startswith("ABORT"):
             items.append(f"<li><b>{name}</b>: {html.escape(email_out)}</li>")
         else:
-            (out / f"email-{name}.html").write_text(email_out)
+            (out / f"email-{name}.html").write_text(email_out, encoding="utf-8", newline="\n")
             items.append(f'<li><a href="email-{name}.html"><b>{name}</b></a>: push &ldquo;{html.escape(push_out)}&rdquo;</li>')
-    (out / "component-gallery.html").write_text(gallery_page())
+    (out / "component-gallery.html").write_text(gallery_page(), encoding="utf-8", newline="\n")
     (out / "index.html").write_text(
         '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Previews</title></head>'
         '<body style="font:16px/1.6 Arial;max-width:760px;margin:32px auto;padding:0 16px">'
