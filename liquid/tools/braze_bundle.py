@@ -15,6 +15,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from bucket import bucket_for
+
 LIQUID_DIR = Path(__file__).resolve().parent.parent
 BLOCKS_DIR = LIQUID_DIR / "blocks"
 MESSAGES_DIR = LIQUID_DIR / "messages"
@@ -163,7 +165,7 @@ def build_users(out):
         if row[1] not in txns or row[4] < txns[row[1]][4]:
             txns[row[1]] = row
     fields = ["external_id", "first_reward_amount", "first_reward_display",
-              "first_reward_min_spend", "first_transaction_at"]
+              "first_reward_min_spend", "first_transaction_at", "experiment_bucket"]
     with open(out / "users_import.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, quoting=csv.QUOTE_MINIMAL)
         writer.writerow(fields)
@@ -175,8 +177,8 @@ def build_users(out):
             minimum = "" if (reward is None or redeemed or reward[4] == "NULL") else _display(reward[4])
             paid = txns.get(user)
             first_paid = "" if paid is None else paid[4].replace(" ", "T") + "Z"
-            writer.writerow([user, amount, display, minimum, first_paid])
-        writer.writerow(["u_9001", "0", "0", "50", ""])
+            writer.writerow([user, amount, display, minimum, first_paid, bucket_for(user)])
+        writer.writerow(["u_9001", "0", "0", "50", "", bucket_for("u_9001")])
 
 
 PREVIEW_CASES = """# Expected Braze preview results

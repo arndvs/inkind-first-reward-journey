@@ -43,6 +43,7 @@ Status values: **Accepted** (in force), **Open** (answer needed), **Deferred** (
 | D-32 | Guardrail stop thresholds for the first ramp step: 0.5% unsubscribes and 1% push opt-outs among those sent. Tune them after the first step's real numbers. | Values from the plan. They are conservative for a 10% first step, and the first run gives real rates to tune from. | #27 (S0 answers 4 and 4a/4b) |
 | D-33 | Braze Currents is brought into scope as the source for unsubscribe and push opt-out state. | Subscription state lives in Braze, not the warehouse, and Currents is the feed that exports it. This reverses the PRD's out-of-scope position and needs its own slice. | #25, #27 (S0 answer 5) |
 | D-34 | Canvas settings in the repo are desired-state JSON per Canvas, checked by a stdlib Python drift checker. Live comparison waits for a workspace with the REST API. | The trial workspace has no REST API, so the check runs on exports copied by hand. | #26 (S0 answer 6) |
+| D-35 | Existing users get `experiment_bucket` through a one-time bump of `rewards.updated_at` for referral rows, run at release (`sql/06_bucket_release.sql`). The bump is followed by a check that no row's `UPDATED_AT` is older than the release time. | Cloud Data Ingestion syncs only rows with a newer `UPDATED_AT`, and adding a payload field doesn't change it, so users who already synced would never receive a bucket. A release-time floor in the view would resend every row on every sync. | `sql/01_braze_view.sql`, `sql/06_bucket_release.sql` (#23) |
 
 ## Deferred
 
