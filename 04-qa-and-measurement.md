@@ -1,4 +1,4 @@
-# 04 â€” QA, Shipping, and Measurement
+# 04 — QA, Shipping, and Measurement
 
 Success is a higher first-purchase rate within 14 days of entry than the 10% control group.
 

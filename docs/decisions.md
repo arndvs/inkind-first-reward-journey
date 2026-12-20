@@ -23,8 +23,8 @@ Status values: **Accepted** (in force), **Open** (answer needed), **Deferred** (
 | D-21 | Each delivery is built once and stored; retries resend the stored payload. | A rebuilt payload could differ from the one already sent, and a retry could double-count. | `rails/app/jobs/braze/track_job.rb` |
 | D-06 | The default mode is `record`. Nothing in this repo calls Braze. | No live send has been approved. The Braze trial covers rendering only. | `rails/app/lib/braze/client.rb` |
 | D-07 | `saved_restaurants` stores restaurant keys, not names. | Keys stay stable when a name changes; the message reads the current name from the Catalog. | `rails/app/lib/braze/payloads.rb` |
-| D-08 | One system owns each profile field. | Two writers race, and the profile keeps whichever arrived last. | `docs/journey-spec.md` Â§4 |
-| D-09 | Two Canvases: one on saves, one on browsing without saves. | Entry filters apply to every trigger in a Canvas, so a session filter on the save Canvas would also block savers. | `docs/journey-spec.md` Â§3 |
+| D-08 | One system owns each profile field. | Two writers race, and the profile keeps whichever arrived last. | `docs/journey-spec.md` §4 |
+| D-09 | Two Canvases: one on saves, one on browsing without saves. | Entry filters apply to every trigger in a Canvas, so a session filter on the save Canvas would also block savers. | `docs/journey-spec.md` §3 |
 | D-10 | The nearby call is not retried. | With a retry, Braze aborts the message after repeated failures instead of falling back to the Explore copy. | `liquid/blocks/logic/ik_get_nearby.liquid` |
 | D-11 | The copy always states the minimum, and a missing minimum aborts the send. | Copy that hides the minimum sets up a disappointment at checkout. | `03-message.liquid` |
 | D-12 | The reward is checked for presence before it is compared. | Comparing a missing value in Liquid can error; the abort stops rendering at once. | `03-message.liquid` |
