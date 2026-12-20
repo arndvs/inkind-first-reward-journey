@@ -52,18 +52,20 @@ flowchart LR
 rails/
   ARCHITECTURE.md            this file
   README.md                  run instructions and the record-mode label
-  app/models/                user, reward, restaurant, saved_restaurant, txn, app_event, braze_delivery, cdi_watermark
+  app/models/                user, reward, restaurant, saved_restaurant, txn, app_event, braze_delivery, cdi_watermark, job_run, backfill_checkpoint
   app/services/payments/record.rb
   app/lib/money_format.rb
-  app/lib/braze/{payloads,client,validator,invalid_payload}.rb
-  app/lib/snowflake/{client,jwt}.rb
-  app/lib/warehouse/{export,cdi_preview,statements}.rb
+  app/lib/braze/{payloads,client,validator,invalid_payload,permanent_error,retryable_error,backfill}.rb
+  app/lib/snowflake/{client,jwt,error,timestamp}.rb
+  app/lib/warehouse/{export,cdi_preview,statements,reconcile,demo_schema}.rb
+  app/lib/demo/reset.rb
   app/jobs/braze/track_job.rb
   app/jobs/warehouse/export_job.rb
   app/controllers/           users, saved_restaurants, restaurant_views, payments, deliveries, warehouse
   app/views/                 ERB, Pico CSS from the CDN
   config/recurring.yml
   db/migrate/, db/seeds.rb
+  lib/tasks/                 demo.rake, warehouse.rake
   test/                      models, lib, jobs, controllers, contract
 sql/10_rails_demo_schema.sql
 liquid/tools/braze_bundle.py
@@ -112,7 +114,7 @@ mission_control:
   http_basic_auth_password: change-me
 ```
 
-Add `api_key`, `private_key`, and `passphrase` to `config/initializers/filter_parameter_logging.rb`.
+The log filter already covers these keys through `_key` and `passw`; add a pattern only if a new key name isn't matched.
 
 ---
 
@@ -127,14 +129,15 @@ All times are stored in UTC. Money is integer cents; it's converted to `NUMBER(1
 | `rewards` | `reward_key:string`, `user:references`, `reward_type:string`, `amount_cents:integer`, `min_spend_cents:integer` (nullable), `redeemed_at:datetime`, `exported_at:datetime`, timestamps | unique `reward_key`. One `referral_welcome` per user |
 | `saved_restaurants` | `user:references`, `restaurant:references`, timestamps | unique `[user_id, restaurant_id]` |
 | `transactions` (`Txn`) | `transaction_key:string`, `user:references`, `restaurant:references` (nullable: imported history has none; app payments require one), `subtotal_cents:integer`, `tip_cents:integer` (default 0), `reward_applied:boolean`, `reward_amount_cents:integer` (set only when a reward applies; the purchase payload reads it), `exported_at:datetime`, timestamps | unique `transaction_key` |
-| `app_events` | `user:references`, `event_name:string`, `restaurant:references` (nullable), `occurred_at:datetime`, `exported_at:datetime` | index `[exported_at]` |
+| `app_events` | `user:references`, `event_name:string`, `restaurant:references` (nullable), `occurred_at:datetime`, `exported_at:datetime`, `event_key:string` | unique `event_key`; index `[exported_at]` |
 | `braze_deliveries` | `idempotency_key:string`, `user:references`, `endpoint:string`, `payload:json`, `status:string` (`pending`, `recorded`, `failed`), `attempts:integer` (default 0), `last_error:text`, `recorded_at:datetime`, timestamps | **unique `idempotency_key`** |
 | `cdi_watermarks` | `view_name:string`, `synced_through:datetime` | unique `view_name` |
 | `job_runs` | `name:string`, `first_started_at`, `last_started_at`, `last_success_at`, `last_failure_at` (datetimes), `last_error:text` | unique `name`. Written by `JobRun.record` around each `Warehouse::ExportJob` run; the warehouse page reads it (#28) |
+| `backfill_checkpoints` | `name:string`, `last_user_id:integer`, `finished_at:datetime` | unique `name`. Written by `Braze::Backfill` after each batch succeeds |
 
 **Validations**
 
-- `Txn`: `subtotal_cents > 0`. Custom `validate :reward_is_usable`, which runs when `reward_applied`:
+- `Txn`: `subtotal_cents > 0` and at most `MAX_CENTS` (9,999,999,999 cents, the warehouse's `NUMBER(10,2)` limit, D-41); `tip_cents` is 0 to `MAX_CENTS`. Custom `validate :reward_is_usable`, which runs when `reward_applied`:
   - the user has an unredeemed `referral_welcome` reward
   - the reward has a `min_spend_cents` (u_1008's missing minimum is a data problem, so refuse it)
   - `subtotal_cents >= min_spend_cents` (u_1004's $38 meal)
@@ -144,7 +147,7 @@ All times are stored in UTC. Money is integer cents; it's converted to `NUMBER(1
 
 ### 5.1 Seeds
 
-`db/seeds.rb` mirrors `sql/00_sample_data.sql` exactly: the same ten users, rewards (`rw_01`…), transactions (`tx_01`…), and `restaurant_saved` events. Everything seeded is marked `exported_at: Time.current`, so the exporter only ever sends new activity. Seeds must be idempotent (`find_or_create_by!`). sql/00 has no `session_start` events: sessions are collected by the Braze SDK, not this app, so the seeds omit them. Transactions have no restaurant, as in sql/00. Once the callbacks land (B6), saves and app events will be written with `insert_all`, which skips callbacks, so seeding enqueues no jobs (tested).
+`db/seeds.rb` mirrors `sql/00_sample_data.sql` exactly: the same ten users, rewards (`rw_01`…), transactions (`tx_01`…), and `restaurant_saved` events. Everything seeded is marked `exported_at: Time.current`, so the exporter only ever sends new activity. Seeds must be idempotent (`find_or_create_by!`). sql/00 has no `session_start` events: sessions are collected by the Braze SDK, not this app, so the seeds omit them. Transactions have no restaurant, as in sql/00. Saves and app events are written with `insert_all`, which skips callbacks, so seeding enqueues no jobs (tested).
 
 Restaurants: the SQL saves reference `r_201`, `r_214`, `r_233`, `r_208` and `r_219`, and the Liquid fixtures use `r_101`. Seed six restaurants so all of them resolve, copying the fields from `liquid/tests/fixtures.py` where they exist:
 
@@ -256,7 +259,7 @@ end
 - `Braze::TrackJob#locate`: a job whose record was removed before it ran returns without sending or raising. The removal's own event carries the current list, so nothing is lost
 - `Payments::Record.call(user:, restaurant:, subtotal_cents:, tip_cents:, use_reward:)` wraps the transaction:
   - creates the `Txn` (the validations run)
-  - sets `reward.redeemed_at` when the reward applies
+  - redeems the reward with one conditional update (`Payments::Record.redeem_reward!`, `WHERE redeemed_at IS NULL`), so two concurrent payments can't both take it; the loser is refused and rolled back
   - all inside one `ActiveRecord::Base.transaction`
 - `Txn` `after_create_commit` enqueues `purchase`. Because it's after commit, Braze never hears about a payment that rolled back
 
@@ -283,17 +286,9 @@ Snowflake::Client.new.query("SELECT … WHERE UPDATED_AT > ?::TIMESTAMP_NTZ", ["
 
 ### 6.8 Warehouse export
 
-`sql/10_rails_demo_schema.sql` (run once, by hand, as SYSADMIN):
+`sql/10_rails_demo_schema.sql` (run once, by hand, as SYSADMIN) clones `FIRST_REWARD` into `RAILS_DEMO`, adds `event_key` to `app_events`, and creates `braze_first_reward_attributes` from the same definition as `sql/01` (a test keeps the copies equal). The clone keeps `FIRST_REWARD` untouched, so `sql/03_checks.sql` still passes there.
 
-```sql
-CREATE OR REPLACE SCHEMA INKIND_POC.RAILS_DEMO CLONE INKIND_POC.FIRST_REWARD;
-USE SCHEMA INKIND_POC.RAILS_DEMO;
--- then re-create braze_first_reward_attributes with the statement from 01_braze_view.sql
-```
-
-The clone keeps `FIRST_REWARD` untouched, so `sql/03_checks.sql` still passes there.
-
-`Warehouse::ExportJob` (recurring every 10 minutes in development; a console button enqueues it on demand):
+`Warehouse::ExportJob` (recurring every 10 minutes in development and production; a console button enqueues it on demand):
 
 1. Exit without calling Snowflake when nothing has `exported_at: nil`. That keeps the warehouse asleep
 2. `transactions`: one multi-row `MERGE INTO transactions … ON t.transaction_id = s.transaction_id WHEN NOT MATCHED THEN INSERT …`, at most 100 rows per statement. `amount` is the subtotal. A row whose `transaction_id` is already in the warehouse is not inserted again
@@ -313,9 +308,9 @@ WHEN NOT MATCHED THEN INSERT (reward_id, user_id, reward_type, amount, min_spend
 ```
 
 5. Set `exported_at` on each Rails row **only after** its statement succeeds
-6. `updated_at` and `loaded_at` are the load time in UTC, so a late row still moves the view's `UPDATED_AT`. The SQL uses `CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP())::TIMESTAMP_NTZ` rather than a bare `CURRENT_TIMESTAMP()`, which follows the session time zone and would store local time. This departs from the earlier draft and is verified in `RAILS_DEMO`
+6. `updated_at` and `loaded_at` are the load time in UTC, so a late row still moves the view's `UPDATED_AT`. The SQL uses `LOADED_AT` (`CONVERT_TIMEZONE('UTC', CURRENT_TIMESTAMP())::TIMESTAMP_NTZ`) rather than a bare `CURRENT_TIMESTAMP()`, which follows the session time zone and would store local time. This departs from the earlier draft and is verified in `RAILS_DEMO`
 7. A reward is pending when it is new, or when `redeemed_at` is later than its `exported_at`. Each reward goes in its own `MERGE`, so a failed one stays pending on its own
-8. The schedule runs `Warehouse::ExportJob` every 10 minutes in development (`config/recurring.yml`). A failed run leaves its rows pending for the next run
+8. The schedule runs `Warehouse::ExportJob` every 10 minutes in development and production (`config/recurring.yml`). A failed run leaves its rows pending for the next run
 
 ### 6.9 `Warehouse::CdiPreview`
 
@@ -338,10 +333,10 @@ Pico CSS from the CDN. Routes:
 | `POST /users/:user_id/restaurant_views` | Create the `restaurant_viewed` event |
 | `POST /users/:user_id/payments` | `Payments::Record` |
 | `GET /deliveries` | All deliveries: key, status, attempts, user, created and recorded times. Click for the JSON |
-| `GET /warehouse` | Counts not yet exported; "Run export now" (`POST /warehouse/export`); last run result |
+| `POST /deliveries/:id/resend` | Queue the delivery again; refused when Braze already recorded it (D-42) |
+| `GET /warehouse` | Counts not yet exported; "Run export now" (`POST /warehouse/export`); last run result; reconcile (`POST /warehouse/reconcile`) |
 | `GET /warehouse/cdi_preview` | The preview table and a "Mark synced" button (`POST /warehouse/cdi_preview/mark_synced`) |
 | `/admin/jobs` | Mission Control Jobs |
-| `GET /users/:id/timeline.json` | The user's state, deliveries and app events as JSON, for an optional Next.js page |
 
 Use strong params with `params.expect`. Errors render with `status: :unprocessable_content`. Flash notices on success.
 
