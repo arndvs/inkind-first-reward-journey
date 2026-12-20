@@ -12,7 +12,7 @@ The journey needs browse intent, the referral reward, and purchase state on the 
 | `first_reward_display` | Custom attribute (string, e.g. "25" or "12.50") | Warehouse → Cloud Data Ingestion | Message copy, so Liquid never formats currency |
 | `first_reward_min_spend` | Custom attribute (number, e.g. 50) | Warehouse → Cloud Data Ingestion | Message copy: the minimum the reward needs |
 | `first_transaction_at` | Custom attribute (time) | Warehouse → Cloud Data Ingestion | Entry filter (blank = never paid) |
-| `experiment_bucket` | Custom attribute (number, 0 to 99) | Warehouse → Cloud Data Ingestion | Holdout: buckets 0 to 9 never enter either Canvas (D-29) |
+| `experiment_bucket` | Custom attribute (number, 0 to 99) | Warehouse → Cloud Data Ingestion | Holdout: buckets 0 to 9 never enter either Canvas (D-29). The entry filter is the current ramp step (10 to 19 at step 1; see the Launch ramp in `04-qa-and-measurement.md`) |
 | `saved_restaurants` | Custom attribute (array of restaurant IDs) | Rails backend → `/users/track` | Message personalization |
 | `restaurants` | Catalog (`id`, `name`, `location_id`, `cuisine`, `price`, `rating`, `cashback_pct`, `image_url`, `thumb_url`, `description`) | Rails backend → Catalogs API | Restaurant names, links, and cards in the message |
 | `restaurant_saved` | Custom event (`restaurant_id`, `cuisine`) | App SDK or Rails backend → `/users/track` | Entry trigger; exits the browsing Canvas |
@@ -31,7 +31,7 @@ The journey needs browse intent, the referral reward, and purchase state on the 
 | `first_reward_display` | String | Shows "12.50" as text. Braze guessed Number from the values; it was set to String in the import mapping before importing, and the preview shows $12.50. |
 | `first_reward_min_spend` | Number | Used in the copy as a whole number |
 | `first_transaction_at` | Time | Used for the "never paid" filter |
-| `experiment_bucket` | Number | Entry filter `experiment_bucket >= 10`; Braze would guess Number from the values, so it is set here on purpose |
+| `experiment_bucket` | Number | Entry filter `experiment_bucket >= 10` and `<= 19` at ramp step 1; Braze would guess Number from the values, so it is set here on purpose |
 | `saved_restaurants` | Array | A list of restaurant IDs. CSV import can't set it |
 
 Arrays arrive only through `/users/track` or the warehouse sync (Cloud Data Ingestion), not through CSV import. The `restaurants` Catalog imports every column as String unless the type is set during import, so set numeric columns (`rating`, `cashback_pct`) on purpose.
