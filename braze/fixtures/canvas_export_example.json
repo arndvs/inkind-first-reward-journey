@@ -18,7 +18,8 @@
       "AND": [
         {"custom_attributes_filter": {"custom_attribute_field_name": "first_reward_amount", "comparison": "greater_than", "value": 0}},
         {"custom_attributes_filter": {"custom_attribute_field_name": "first_transaction_at", "comparison": "is_blank"}},
-        {"custom_attributes_filter": {"custom_attribute_field_name": "experiment_bucket", "comparison": "greater_than_or_equal", "value": 10}}
+        {"custom_attributes_filter": {"custom_attribute_field_name": "experiment_bucket", "comparison": "greater_than_or_equal", "value": 10}},
+        {"custom_attributes_filter": {"custom_attribute_field_name": "experiment_bucket", "comparison": "less_than_or_equal", "value": 19}}
       ]
     },
     "events": {

@@ -36,3 +36,11 @@ def test_neither_canvas_has_a_control_split():
 def test_the_conversion_window_is_14_days_in_both():
     for name in NAMES:
         assert load(name)["conversion"]["window_days"] == 14, name
+
+
+def test_the_ramp_range_matches_the_bucket_filter_in_both_canvases():
+    for name in NAMES:
+        canvas = load(name)
+        low, high = canvas["ramp"]["bucket_range"]
+        assert low == 10, name
+        assert {"attribute": "experiment_bucket", "operator": "less_than_or_equal", "value": high} in canvas["filters"], name

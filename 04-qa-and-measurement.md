@@ -40,6 +40,21 @@ Success is a higher first-purchase rate within 14 days of entry than the 10% con
 
 ---
 
+## Launch ramp
+
+This is the runbook for widening treatment. The numbers are the owner's decisions (D-31, D-32). Each step is a go/no-go call by the owner.
+
+| Step | Treatment buckets | Wait before the next step | Guardrail check (must hold for the step to be cleared) |
+|---|---|---|---|
+| 1 | 10 to 19 | 7 days | unsubscribes at most 0.5% and push opt-outs at most 1% of those sent |
+| 2 | 10 to 49 | 7 days | same |
+| 3 | 10 to 99 (full treatment) | none | same, reviewed weekly |
+
+**Stop rule.** A breach at any step stops the ramp at its current width. Widening again needs a new decision, recorded in `docs/decisions.md`.
+
+**Which query answers each step.** The guardrail numbers come from `sql/04_measurement.sql` (the guardrail query, written as a comment). That query can't run until the Currents table exists (D-33, parked in #42). Until it does, there is no source for the guardrail check, so no step can be cleared.
+
+**Changing a step.** Edit the bucket filter and the `ramp.bucket_range` field together in each file in `braze/canvases/`, merge that change, then change the Canvas in Braze to match. `braze/drift.py` compares the filters with the export, so a step widened in Braze without a repo change is reported.
 ## 3. After launch
 
 | Metric | Type |
