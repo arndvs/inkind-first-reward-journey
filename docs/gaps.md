@@ -44,9 +44,11 @@ Priority: **P1** blocks launch or a business decision. **P2** should land before
 | G-17 | The generic email has no mobile screenshot. | `liquid/previews/screenshots/`. | Mobile layout unchecked for that version. | Generate the screenshot with the existing `build_previews.py --screenshots`. | Open |
 | G-18 | The Liquid test count was estimated in older notes. | Earlier notes said "about 175". | Same as G-16. | Verified: 180 tests pass (see `verification.md`). | Done |
 | G-19 | A stale link to `docs/images/` in a temporary file. | `rails/tmp/pr-video.md`. | Ignored by git (`rails/.gitignore`); no effect on the repo. | None needed. | Done (not tracked) |
+| G-27 | The warehouse export, the CDI preview and the reconcile check load every pending or matching row into memory. | `rails/app/lib/warehouse/export.rb` (`to_a` at three loads); `rails/app/lib/warehouse/cdi_preview.rb`; `rails/app/lib/warehouse/reconcile.rb`. | Memory grows with the backlog, so a large first export can exhaust the job's memory. | Read the pending rows in batches with `find_each` or `in_batches`. | Open |
+| G-28 | The failure path for a permanently rejected Braze delivery looks up the purchase by its id and assumes it still exists. | `rails/app/jobs/braze/track_job.rb` (`mark_failed!`). | If a transaction were ever deleted, the failure path would raise instead of marking the delivery failed. The app never deletes transactions today. | Raise an error that names the delivery when its transaction is missing. | Open |
 
 ## Summary
 
 - P1 (5): 1 done (G-01); 1 open (G-02); 3 waiting on decisions (G-03 with D-01, G-04 with D-02, G-05 with D-14).
-- P2 (14): 5 done (G-06, G-07 doc, G-12, G-22, G-23); 7 open (G-08, G-09, G-10, G-13, G-15, G-20, G-21); 2 partly done (G-11, G-14).
-- P3 (4): 2 open (G-16, G-17); 2 done (G-18, G-19).
+- P2 (16): 5 done (G-06, G-07 doc, G-12, G-22, G-23); 9 open (G-08, G-09, G-10, G-13, G-20, G-21, G-24, G-25, G-26); 2 partly done (G-11, G-14).
+- P3 (6): 4 open (G-16, G-17, G-27, G-28); 2 done (G-18, G-19).

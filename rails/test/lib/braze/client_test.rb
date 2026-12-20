@@ -101,4 +101,10 @@ class BrazeClientTest < ActiveSupport::TestCase
 
     assert_includes error.message, "<html>gateway</html>"
   end
+
+  test "a blank 2xx body is a permanent error, not an empty success" do
+    stub_request(:post, TRACK_URL).to_return(status: 200, body: "")
+
+    assert_raises(Braze::PermanentError) { http_client.track(PAYLOAD) }
+  end
 end

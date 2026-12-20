@@ -23,7 +23,8 @@ SELECT
                                       TRIM(TO_VARCHAR(r.amount, '9999990.00'))),
                                   NULL),
     'first_reward_min_spend', IFF(r.redeemed_at IS NULL, r.min_spend::INT, NULL),
-    'first_transaction_at',   t.first_at                         -- NULL = never paid
+    'first_transaction_at',   t.first_at,                        -- NULL = never paid
+    'experiment_bucket',      MOD(TO_NUMBER(SUBSTR(MD5('first-reward-v1:' || r.user_id), 1, 8), 'XXXXXXXX'), 100)  -- 0 to 9 = holdout (D-29)
   )                                 AS PAYLOAD
 FROM rewards r
 LEFT JOIN (                                                      -- LEFT JOIN keeps users with no purchases
@@ -34,5 +35,5 @@ LEFT JOIN (                                                      -- LEFT JOIN ke
   ON t.user_id = r.user_id
 WHERE r.reward_type = 'referral_welcome';
 
--- Check: the schema is in place and the view reads from it.
+-- Check: the schema is in place.
 SELECT COUNT(*) AS rails_demo_reward_rows FROM INKIND_POC.RAILS_DEMO.rewards;
