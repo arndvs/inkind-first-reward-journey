@@ -32,7 +32,7 @@
       <tr><th>Last success</th><td><%= @export_run.last_success_at&.utc&.to_s || "never" %></td></tr>
       <tr><th>Last failure</th><td><%= @export_run.last_failure_at&.utc&.to_s || "none" %></td></tr>
       <% if @export_run.last_error.present? %>
-        <tr><th>Last error</th><td><code><%= @export_run.last_error %></code></td></tr>
+        <tr><th>Last error</th><td><code><%= @export_run.last_error_class %></code></td></tr>
       <% end %>
     </tbody>
   </table>

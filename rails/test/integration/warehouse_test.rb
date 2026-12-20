@@ -35,7 +35,8 @@ class WarehouseTest < ActionDispatch::IntegrationTest
 
     assert_includes response.body, "Overdue"
     assert_includes response.body, "2026-12-19 09:00:00 UTC"
-    assert_includes response.body, "warehouse suspended"
+    assert_includes response.body, "Snowflake::Error"
+    assert_not_includes response.body, "warehouse suspended"
   end
 
   test "the warehouse page shows no warning while the export is on time" do
