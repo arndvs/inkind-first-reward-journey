@@ -4,6 +4,31 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: codebase audit round two (S1, S2, S3)
+
+### Why this change
+
+The second audit found three defects. The Rails demo view in `sql/10` was a stale copy of the Braze view and lacked `experiment_bucket`, so a demo reset dropped the holdout bucket. Snowflake and Braze read an unreadable or blank response body as an empty result, so a failure looked like success. Nothing checked the view copies against `sql/01`. `sql/10` is run by hand as SYSADMIN, so it stays a complete file; a test holds its copy equal to `sql/01` instead of loading it from there.
+
+### Red and green
+
+| Red test | Red failure | Green change |
+|---|---|---|
+| `demo_schema_test`: the Rails demo view and the contract's section 4 view match `sql/01` | `assert_equal` failed: the `sql/10` view differs from `sql/01` | `sql/10` carries the `sql/01` view, with `experiment_bucket` |
+| `snowflake/client_test`: a body that is not JSON raises `Snowflake::Error` with the body | `NoMethodError` from `query` on the empty `{}` result | `Client#parse` raises `Error` with the raw body |
+| `snowflake/client_test`: a blank 200 body raises `Snowflake::Error` | same as above | same as above |
+| `braze/client_test`: a blank 2xx body raises `PermanentError` | `Braze::PermanentError expected but nothing was raised` | `Client#parse` parses the body as-is, so blank input raises |
+
+Counts: 4 new tests (1 in `test/lib/warehouse/demo_schema_test.rb`, 2 in `test/lib/snowflake/client_test.rb`, 1 in `test/lib/braze/client_test.rb`). Rails: 185 to 189 runs, 0 failures.
+
+### Left open
+
+- A Snowflake error response that is not JSON now reports its raw body instead of `Snowflake returned <status>`. It is still a `Snowflake::Error`.
+- The audit's plan to load the view from `sql/01` was not built: `sql/10` is run by hand, so it stays complete. The test is the guard.
+- G-27 (export, CDI preview and reconcile load full result sets) and G-28 (purchase lookup in `mark_failed!`) are recorded in `docs/gaps.md`.
+- Live Snowflake and Braze runs were not possible.
+
+---
 ## 2026-12-20: Braze sending fixes from the codebase audit (S1, S4, S5, S9)
 
 ### Why this change

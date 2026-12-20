@@ -7,7 +7,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 | Check | Command | Last result | Date | Run here? |
 |---|---|---|---|---|
 | Liquid blocks, messages, parity, bundle | `cd liquid && python -m pytest tests -q` | 189 passed | 2026-12-20 | Yes (Windows, Python 3.13) |
-| Rails models, payloads, outbox, export, controllers, console | `cd rails && bin/ci` (WSL2) | 185 runs, 0 failures, 0 errors. RuboCop: no offenses. Brakeman: no warnings. bundler-audit: no vulnerabilities. Importmap audit: passed. Seeds replant: passed | 2026-12-20 | Yes |
+| Rails models, payloads, outbox, export, controllers, console | `cd rails && bin/ci` (WSL2) | 189 runs, 511 assertions, 0 failures, 0 errors. RuboCop: no offenses. Brakeman: no warnings. bundler-audit: no vulnerabilities. Importmap audit: passed. Seeds replant: passed | 2026-12-20 | Yes |
 | Rails contract test (payload shape vs. `01-data-contract.md`) | Included in the Rails run | Passed, including the save and purchase samples in section 3 | 2026-11-06 | Yes |
 |
 |
@@ -15,7 +15,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 | Warehouse checks | Run `sql/00`, `sql/01`, `sql/02`, then `sql/03_checks.sql` in a Snowflake worksheet | 11 of 11 (per `sql/results/`; not re-run here) | Recorded earlier | No |
 | Canvas desired state, drift check and ramp | `python -m pytest braze -q` | 11 passed | 2026-12-20 | Yes (Windows, Python 3.13) |
 | Measurement fixture and checks (`sql/05` then `sql/04`) | Snowflake, not run here | Not run | 2026-12-20 | No (S13) |
-| Braze trial render | Preview in the Braze trial workspace (`liquid/README.md`) | Recorded in `liquid/README.md` | Recorded earlier | No |
+| Braze trial render | Preview in the Braze trial workspace (`liquid/README.md`) | Trial workspace expired 2026-12-20; not re-runnable | 2026-12-20 | No |
 
 ## Environment for the Liquid run
 

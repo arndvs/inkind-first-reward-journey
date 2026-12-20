@@ -52,6 +52,8 @@ Status values: **Accepted** (in force), **Open** (answer needed), **Deferred** (
 | D-41 | Payment subtotal and tip are capped at $99,999,999.99, the warehouse's NUMBER(10,2) limit. | A larger payment passes the app but fails its warehouse export, and the failed batch then blocks every later export. | `rails/app/models/txn.rb` (audit S2) |
 | D-42 | A delivery Braze already recorded is refused on re-send, not sent again. | A second send would double-count the event or purchase in Braze. | `rails/app/controllers/deliveries_controller.rb` (audit S3) |
 | D-43 | The repo is a local demo: login, host allowlist and CSP are documented as open gaps (G-25, G-26), not built, and the README says not to deploy. | The portfolio does not need an operator login. Recording the gaps keeps them visible until a deployment decision is made. | `README.md`, `docs/gaps.md` |
+| D-44 | Braze and Snowflake raise on a 2xx body that is not JSON, including a blank one, instead of recording it as an empty success. The Rails demo view in `sql/10` must equal `sql/01`. | An empty `{}` made an unreadable response look like a sent message or an empty query result. `sql/10` is run by hand as SYSADMIN, so it stays a complete file; a test keeps its copy equal to `sql/01`. | `rails/app/lib/braze/client.rb`, `rails/app/lib/snowflake/client.rb`, `rails/test/lib/warehouse/demo_schema_test.rb` (round-two audit) |
+| D-45 | The reconcile job and the saved-restaurant backfill are built. | They were the Deferred D-20 item, needed before production data is loaded. | `rails/app/lib/warehouse/reconcile.rb`, `rails/app/lib/braze/backfill.rb` (#39, #44) |
 
 ## Deferred
 
@@ -60,6 +62,5 @@ Status values: **Accepted** (in force), **Open** (answer needed), **Deferred** (
 | D-17 | `search_performed` event | No producer exists. Adding one needs a search surface in the app. | The app emits search events. |
 | D-18 | Batching `/users/track` requests | Volume is one object per action in this version; the 75-object limit is enforced. | Volume approaches Braze's rate limits. |
 | D-19 | Operator authentication on the console | The console runs locally with fictional data. | Before the console is reachable outside a developer machine. |
-| D-20 | Reconcile job and saved-restaurant backfill | Needed before a real launch, not for the proof of concept. | Before production data is loaded. |
 |
 |
