@@ -27,6 +27,10 @@ Logic blocks never print, and visible blocks never look anything up. That's what
 
 Variants are inputs, not copies. There's one button with a `btn_style` input, one list with a `list_style` input, and one callout with a `callout_style` input, so a new style is a few lines in one block rather than a new block for every color.
 
+## Bucket tool
+
+`liquid/tools/bucket.py` computes `experiment_bucket` the same way `sql/01_braze_view.sql` does (`MOD(TO_NUMBER(SUBSTR(MD5('first-reward-v1:' || external_id), 1, 8), 'XXXXXXXX'), 100)`). Buckets 0 to 9 are the holdout; changing the salt moves every user's bucket and needs a new decision (D-29).
+
 ## Tokens
 
 Every color, font size, spacing value, and width a block uses comes from `ik_brand`. Tests fail if a block hard-codes a hex color or a pixel value for padding, margin, or font size.
@@ -103,6 +107,9 @@ python -m pytest liquid/tests -v
 | `test_messages.py` | Each case's email and push: the right restaurant and links, escaped names, nearby picks as rows, both channels abort, push stays under `PUSH_MAX`, and every email has the unsubscribe, preferences, privacy, and terms links, the legal address, the preheader, the minimum callout, and the Outlook button |
 | `test_previews_current.py` | The committed `previews/` match a fresh build, file by file (HTML and push text; screenshots aren't checked), and the check reports a missing, extra or edited preview by name |
 | `test_parity.py` | The library's push matches `03-message.liquid` exactly in every case, abort reasons included |
+| `test_bucket_parity.py` | `liquid/tools/bucket.py` gives the same `experiment_bucket` as `sql/01_braze_view.sql` for the sample users |
+| `test_bundle.py` | `liquid/tools/braze_bundle.py` writes the bundle to `--out` only, covers every block, rewrites image paths, and the CSVs follow the view rules |
+| `test_cards_golden.py` | The restaurant cards match the committed golden markup |
 | `test_blocks.py` | Every block states its inputs and outputs and renders alone; no block hard-codes a color, spacing, or font size; each variant (button, callout, list) renders its own style; cards work with and without a photo; every image has alt text; footer images exist and social icons need a URL; the color scheme is light only; a different `ik_brand` restyles colors, spacing, and type across the gallery; `reward_ok` is set correctly |
 
 They run on every push that touches this folder or `03` ([`.github/workflows/liquid-tests.yml`](../.github/workflows/liquid-tests.yml)).

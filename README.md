@@ -76,6 +76,9 @@ In about a week, with AI agents drafting and tests deciding what shipped. Each c
 | [`liquid/`](./liquid/) | `03` split into reusable Braze Content Blocks: design tokens, shared logic for push and email, then elements, components, and sections. Includes a component gallery and render tests for the QA cases |
 | [`rails/`](./rails/) | The backend half of the data contract. It builds the `/users/track` events in `01` once per action (recorded, not sent), exports rows to Snowflake with their load time, and previews what Cloud Data Ingestion would sync |
 | [`docs/`](./docs/README.md) | How the journey is designed, the current spec, decisions made and still open, and the gap register |
+| [`braze/`](./braze/README.md) | The two Canvases as desired-state JSON, the drift check against a Braze export, and the ramp bucket range |
+| [`scripts/`](./scripts/) | The secret scan that CI runs, and its tests |
+| [`.github/workflows/`](./.github/workflows/) | CI: Liquid and Braze tests, Rails tests with Brakeman and RuboCop, secret scan |
 
 With only a few minutes, start with the "Who can receive it" checks in [`04-qa-and-measurement.md`](./04-qa-and-measurement.md). They decide who can get a message before anything sends.
 
