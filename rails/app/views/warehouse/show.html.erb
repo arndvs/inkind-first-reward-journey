@@ -19,6 +19,16 @@
 
 <%= button_to "Run export now", warehouse_export_path, method: :post %>
 
+<%= button_to "Reconcile", warehouse_reconcile_path, method: :post %>
+<% if @reconciliation %>
+  <h2>Reconcile</h2>
+  <ul>
+    <% @reconciliation.each do |line| %>
+      <li><%= line %></li>
+    <% end %>
+  </ul>
+<% end %>
+
 <h2>Export health</h2>
 <% case @export_status %>
 <% when :never_run %>
