@@ -50,7 +50,7 @@ flowchart LR
 | Data contract | [`01-data-contract.md`](./01-data-contract.md) | Every field, its type, and which path it takes |
 | Journey | [`02-journey.md`](./02-journey.md) | Entry, filters, timing, exits, the control group |
 | Message | [`liquid/`](./liquid/) | 17 Content Blocks and the messages built from them |
-| Warehouse | [`sql/`](./sql/) | Sample data, the CDI view, audience checks, 11 pass/fail checks |
+| Warehouse | [`sql/`](./sql/) | Sample data, the CDI view, audience checks, 13 pass/fail checks (11 recorded passing) |
 | Backend | [`rails/`](./rails/) | The outbox, the export, and a console to drive both |
 
 ---
@@ -164,7 +164,7 @@ flowchart LR
     MERGE -- "yes" --> MAIN(["Merge"])
     MERGE -- "no" --> FIX(["Fix, push again"])
 
-    SQL["SQL checks<br/>11 pass/fail checks"] -. "run by hand in a<br/>Snowflake worksheet" .-> SFW[("Snowflake")]
+    SQL["SQL checks<br/>13 pass/fail checks<br/>(11 recorded passing)"] -. "run by hand in a<br/>Snowflake worksheet" .-> SFW[("Snowflake")]
     BT["Braze trial<br/>previews per test user"] -. "loaded by hand<br/>through the dashboard" .-> BZ[("Braze")]
 ```
 
