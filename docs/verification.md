@@ -10,7 +10,7 @@ How to rerun each check in this repo, the last recorded result, and what was not
 | Rails models, payloads, outbox, export, controllers, console | `cd rails && bin/ci` (WSL2) | 190 runs, 514 assertions, 0 failures, 0 errors. RuboCop: no offenses. Brakeman: no warnings. bundler-audit: no vulnerabilities. Importmap audit: passed. Seeds replant: passed | 2026-12-20 | Yes |
 | Rails contract test (payload shape vs. `01-data-contract.md`) | Included in the Rails run | Passed, including the save and purchase samples in section 3 | 2026-11-06 | Yes |
 | Secret scan and its tests | `python -m unittest discover -s scripts` then `python scripts/secret_scan.py` | 6 tests passed; scan clean | 2026-12-19 | Yes (Linux, Python 3.12) |
-| Warehouse checks | Run `sql/00`, `sql/01`, `sql/02`, then `sql/03_checks.sql` in a Snowflake worksheet | 11 of 11 (per `sql/results/`; not re-run here) | Recorded earlier | No |
+| Warehouse checks | Run `sql/00`, `sql/01`, `sql/02`, then `sql/03_checks.sql` in a Snowflake worksheet | 11 of 11 recorded (per `sql/results/`; not re-run here). The file now has 13 checks: the two `experiment_bucket` checks were added after that run | Recorded earlier | No |
 | Canvas desired state, drift check and ramp | `python -m pytest braze -q` | 11 passed | 2026-12-20 | Yes (Windows, Python 3.13) |
 | Measurement fixture and checks (`sql/05` then `sql/04`) | Snowflake, not run here | Not run | 2026-12-20 | No (needs Snowflake; #31 closed as not planned) |
 | Braze trial render | Preview in the Braze trial workspace (`liquid/README.md`) | Trial workspace expired 2026-12-20; not re-runnable | 2026-12-20 | No |

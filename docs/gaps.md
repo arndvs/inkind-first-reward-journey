@@ -46,9 +46,10 @@ Priority: **P1** blocks launch or a business decision. **P2** should land before
 | G-19 | A stale link to `docs/images/` in a temporary file. | `rails/tmp/pr-video.md`. | Ignored by git (`rails/.gitignore`); no effect on the repo. | None needed. | Done (not tracked) |
 | G-27 | The warehouse export, the CDI preview and the reconcile check load every pending or matching row into memory. | `rails/app/lib/warehouse/export.rb` (`to_a` at three loads); `rails/app/lib/warehouse/cdi_preview.rb`; `rails/app/lib/warehouse/reconcile.rb`. | Memory grows with the backlog, so a large first export can exhaust the job's memory. | Read the pending rows in batches with `find_each` or `in_batches`. | Open |
 | G-28 | The failure path for a permanently rejected Braze delivery looks up the purchase by its id and assumes it still exists. | `rails/app/jobs/braze/track_job.rb` (`mark_failed!`). | If a transaction were ever deleted, the failure path would raise instead of marking the delivery failed. The app never deletes transactions today. | Raise an error that names the delivery when its transaction is missing. | Open |
+| G-29 | Two `experiment_bucket` checks in `sql/03_checks.sql` have never run in Snowflake. | `sql/03_checks.sql` (13 checks); `sql/results/03_checks_2026-11-01.csv` (11 rows, 2026-11-01). | The holdout bucket and its parity with `liquid/tools/bucket.py` are unverified against real Snowflake output. | Run `sql/00` to `sql/03` in a Snowflake worksheet and record the 13-row result. | Open |
 
 ## Summary
 
 - P1 (5): 1 done (G-01); 1 open (G-02); 3 waiting on decisions (G-03 with D-01, G-04 with D-02, G-05 with D-14).
 - P2 (16): 5 done (G-06, G-07 doc, G-12, G-22, G-23); 8 open (G-09, G-10, G-13, G-20, G-21, G-24, G-25, G-26); 3 partly done (G-08, G-11, G-14).
-- P3 (6): 4 open (G-16, G-17, G-27, G-28); 2 done (G-18, G-19).
+- P3 (7): 5 open (G-16, G-17, G-27, G-28, G-29); 2 done (G-18, G-19).

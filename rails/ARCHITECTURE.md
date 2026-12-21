@@ -413,7 +413,7 @@ One commit per task, on `feature/rails-backend`. Each must leave `bin/rails test
 | 7 | Console: users index and show, the three POSTs, deliveries | Save and pay in the browser each produce exactly one delivery with the right JSON |
 | 8 | `Snowflake::Jwt` and `Snowflake::Client` | WebMock tests pass. A manual `bin/rails runner 'p Snowflake::Client.new.query("SELECT CURRENT_VERSION()")'` returns a version |
 | 9 | `sql/10_rails_demo_schema.sql`, `Warehouse::ExportJob`, `config/recurring.yml`, the warehouse page | Paying as u_1001 then exporting adds a `transactions` row with a fresh `loaded_at` in `RAILS_DEMO`, and `rw_01.redeemed_at` is set |
-| 10 | `Warehouse::CdiPreview` and its page | After task 9, u_1001's row shows `first_reward_amount: null` and a later `UPDATED_AT`. `03_checks.sql` against `FIRST_REWARD` is still 11/11 |
+| 10 | `Warehouse::CdiPreview` and its page | After task 9, u_1001's row shows `first_reward_amount: null` and a later `UPDATED_AT`. `03_checks.sql` against `FIRST_REWARD` still passes the 11 checks recorded on 2026-11-01 |
 | 11 | `liquid/tools/braze_bundle.py`, its test, and the `.gitignore` entry (§8). **Do this task first**: it doesn't depend on the Rails app | The bundle tests pass, and both CSVs open cleanly in a spreadsheet |
 | 12 | `rails/README.md`, the root README row, and the CI workflow | CI is green on the branch |
 
