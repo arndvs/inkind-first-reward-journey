@@ -4,6 +4,21 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-20: state the SQL check count and the recorded result separately
+
+### Why this change
+
+`sql/03_checks.sql` has 13 checks, but the recorded run in `sql/results/` has 11 rows from 2026-11-01. The docs said "11 of 11" as if it were current, so a reader who ran the file would see 13 rows and stop trusting the rest. The two `experiment_bucket` checks were added in S5 and never run in Snowflake.
+
+### Red and green
+
+No test: this is a documentation correction. The count is checked by reading `sql/03_checks.sql` (13 `SELECT '` rows) against `sql/results/03_checks_2026-11-01.csv` (11 data rows).
+
+### Left open
+
+- G-29 records that the two `experiment_bucket` checks have not run in Snowflake.
+
+---
 ## 2026-12-20: remove the trial-only Braze bundle code
 
 ### Why this change

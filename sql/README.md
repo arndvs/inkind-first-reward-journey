@@ -17,7 +17,7 @@ In a Snowflake worksheet (a free trial works), run the files in order:
 | `06_bucket_release.sql` | Run once at release: gives every referred user a newer `UPDATED_AT` so the new `experiment_bucket` reaches every profile (D-35) |
 | `10_rails_demo_schema.sql` | Clones `FIRST_REWARD` into `RAILS_DEMO` for the Rails app, adds `event_key`, and creates the Braze view from the same definition as `01` |
 
-Run in Snowflake on 2026-11-01: 11/11 PASS ([results](results/03_checks_2026-11-01.csv), [screenshot](results/03_checks_2026-11-01.png)).
+The file has 13 checks. Run in Snowflake on 2026-11-01: 11 of 11 PASS ([results](results/03_checks_2026-11-01.csv), [screenshot](results/03_checks_2026-11-01.png)). The two `experiment_bucket` checks were added after that run and have not been run in Snowflake.
 
 [![Watch the SQL run in Snowflake (4:42)](video-thumbnail.jpg)](https://youtu.be/OnmBVC8vrwE)
 

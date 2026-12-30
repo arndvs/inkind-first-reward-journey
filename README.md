@@ -27,13 +27,13 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 ## Results
 
 - **165 Liquid tests**, **11 Braze Canvas tests** and **190 Rails tests** pass in CI, plus Brakeman and RuboCop. Liquid tests include parity between the push and the email.
-- **11 of 11 SQL checks** pass in a clean Snowflake account.
+- **13 SQL checks**, 11 of them recorded passing in a clean Snowflake account on 2026-11-01. The two experiment_bucket checks were added after that run and have not been run in Snowflake.
 - **Braze trial previews matched the tests**, including all three abort cases.
 - **No live results.** Nothing here has sent a real message. The planned measure is first-reward use within 14 days, compared with the control group.
 
 ## Walkthroughs
 
-1. **The SQL running in Snowflake** (4:42). Synthetic users, the view Braze would read, 11/11 checks passing.
+1. **The SQL running in Snowflake** (4:42). Synthetic users, the view Braze would read, and the 11 checks that existed at the time passing.
 
    [![Watch the SQL run in Snowflake (4:42)](sql/video-thumbnail.jpg)](https://youtu.be/OnmBVC8vrwE)
 
