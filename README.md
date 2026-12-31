@@ -45,7 +45,7 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 
    [![Watch a payment flow from Rails to Snowflake](sql/rails-video-thumbnail.jpg)](https://youtu.be/ZBk5Az8jVrs)
 
-## What the Braze trial taught me (expired 2026-12-20; historical)
+## What the Braze trial taught me
 
 Loading the setup into a trial workspace by hand turned up limits the docs don't make obvious:
 
@@ -53,9 +53,9 @@ Loading the setup into a trial workspace by hand turned up limits the docs don't
 - **Connected Content is blocked in a trial**, even inside a Liquid comment. The nearby lookup was loaded as a stub, and the Explore fallback is what shows.
 - **The preference center tag fails** unless the named preference center already exists.
 - **`:retry` aborts the message after five failed attempts**, so the optional nearby call doesn't use it. Retry only what the message can't do without.
-- **The trial caps Content Blocks**, so the 17 blocks were cut to 8 for the trial.
+- **The trial caps Content Blocks at 8**, so the trial email keeps 8 of the 17 blocks as includes and writes the rest inline. A test checks that it renders the same markup as the full email in every case.
 
-Details in [`liquid/README.md`](./liquid/README.md#braze-trial-results). The trial workspace expired on 2026-12-20; this section is kept as history.
+Details in [`liquid/README.md`](./liquid/README.md#braze-trial-results). The trial workspace used here expired on 2026-12-20. The trial build and its tests stay in the repo for any workspace with the same limits.
 
 ## How it was built
 

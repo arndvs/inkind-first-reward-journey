@@ -4,6 +4,22 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-30: restore the trial Braze bundle code
+
+### Why this change
+
+The 2026-12-20 removal took out the trial email body, the nearby stub and their 24 tests because the trial workspace had expired. The 8-Content-Block cap and the Connected Content block apply to any Braze trial workspace, not only the one that expired, and the Braze walkthrough video shows this build in use. The tests are also the only check that the 8-block email renders the same markup as the full email.
+
+### Red and green
+
+No new test: this reverts 086a39a. The Liquid suite goes from 165 to 189 passed, and the bundle test again expects one block per live block plus the trial stub.
+
+### Left open
+
+- The READMEs no longer call the trial section expired history. They say the workspace used here expired and the build stays for any workspace with the same limits.
+
+---
+
 ## 2026-12-20: state the SQL check count and the recorded result separately
 
 ### Why this change
