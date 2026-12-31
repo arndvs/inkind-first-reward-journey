@@ -26,7 +26,7 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 
 ## Results
 
-- **165 Liquid tests**, **11 Braze Canvas tests** and **190 Rails tests** pass in CI, plus Brakeman and RuboCop. Liquid tests include parity between the push and the email.
+- **192 Liquid tests**, **11 Braze Canvas tests** and **190 Rails tests** pass in CI, plus Brakeman and RuboCop. Liquid tests include parity between the push and the email.
 - **13 SQL checks**, 11 of them recorded passing in a clean Snowflake account on 2026-11-01. The two experiment_bucket checks were added after that run and have not been run in Snowflake.
 - **Braze trial previews matched the tests**, including all three abort cases.
 - **No live results.** Nothing here has sent a real message. The planned measure is first-reward use within 14 days, compared with the control group.
@@ -45,7 +45,7 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 
    [![Watch a payment flow from Rails to Snowflake](sql/rails-video-thumbnail.jpg)](https://youtu.be/ZBk5Az8jVrs)
 
-## What the Braze trial taught me (expired 2026-12-20; historical)
+## What the Braze trial taught me
 
 Loading the setup into a trial workspace by hand turned up limits the docs don't make obvious:
 
@@ -53,9 +53,9 @@ Loading the setup into a trial workspace by hand turned up limits the docs don't
 - **Connected Content is blocked in a trial**, even inside a Liquid comment. The nearby lookup was loaded as a stub, and the Explore fallback is what shows.
 - **The preference center tag fails** unless the named preference center already exists.
 - **`:retry` aborts the message after five failed attempts**, so the optional nearby call doesn't use it. Retry only what the message can't do without.
-- **The trial caps Content Blocks**, so the 17 blocks were cut to 8 for the trial.
+- **The trial caps Content Blocks at 8**, so the trial email keeps 8 of the 17 blocks as includes and writes the rest inline. A test checks that it renders the same markup as the full email in every case.
 
-Details in [`liquid/README.md`](./liquid/README.md#braze-trial-results). The trial workspace expired on 2026-12-20; this section is kept as history.
+Details in [`liquid/README.md`](./liquid/README.md#braze-trial-results). The trial workspace used here expired on 2026-12-20. The trial build and its tests stay in the repo for any workspace with the same limits.
 
 ## How it was built
 
@@ -84,7 +84,15 @@ With only a few minutes, start with the "Who can receive it" checks in [`04-qa-a
 
 ## Running the checks
 
+`bin/verify` runs every check below in one command; run it before every push. `bin/verify --no-rails` skips Rails on a machine without Ruby.
+
 ```bash
+# Everything, in order
+bin/verify
+
+# Scripts: secret scan tests and the SQL check count against the docs
+python -m unittest discover -s scripts
+
 # Liquid: blocks, messages, push/email parity
 cd liquid && pip install -r requirements.txt && python -m pytest tests -q
 

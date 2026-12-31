@@ -4,6 +4,41 @@ Each change is recorded with the process stage that found it, the failing test f
 
 ---
 
+## 2026-12-30: test the documented SQL check count, test the Liquid attributes, add bin/verify
+
+### Why this change
+
+PR #53 corrected the SQL check count in most docs but missed `docs/journey-spec.md`, which still said 11 checks, and nothing would have caught it. The repo also had no single command for every check: `rails/bin/ci` covers Rails only, and the three workflows each run on their own paths.
+
+### Red and green
+
+- `scripts/test_sql_check_count.py` reads the count from `sql/03_checks.sql` and the row count of the latest run in `sql/results/`, then checks every doc that states either (the change log is skipped as history). Red: it failed on `docs/journey-spec.md:102`. Green after the fix. It runs in the secret-scan workflow, which has no path filter.
+- `liquid/tests/test_contract_attributes.py` checks that every `custom_attribute` the Liquid reads is listed in `01-data-contract.md`. It passes; a planted unknown attribute made it fail with the attribute and the file. Liquid: 189 to 192.
+- `bin/verify` runs the scripts tests, the secret scan, the Liquid and Braze tests, then `rails/bin/ci`. It exited 1 with a planted wrong count.
+
+### Left open
+
+- `rails/bin/ci` runs bundler-audit and importmap audit; CI does not. Adding them to `rails-tests.yml` is a workflow change for review.
+- The test counts in the README are updated by hand.
+
+---
+
+## 2026-12-30: restore the trial Braze bundle code
+
+### Why this change
+
+The 2026-12-20 removal took out the trial email body, the nearby stub and their 24 tests because the trial workspace had expired. The 8-Content-Block cap and the Connected Content block apply to any Braze trial workspace, not only the one that expired, and the Braze walkthrough video shows this build in use. The tests are also the only check that the 8-block email renders the same markup as the full email.
+
+### Red and green
+
+No new test: this reverts 086a39a. The Liquid suite goes from 165 to 189 passed, and the bundle test again expects one block per live block plus the trial stub.
+
+### Left open
+
+- The READMEs no longer call the trial section expired history. They say the workspace used here expired and the build stays for any workspace with the same limits.
+
+---
+
 ## 2026-12-20: state the SQL check count and the recorded result separately
 
 ### Why this change
