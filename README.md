@@ -26,7 +26,7 @@ How I'd build one Braze journey end to end: get browse intent and the referral r
 
 ## Results
 
-- **165 Liquid tests**, **11 Braze Canvas tests** and **190 Rails tests** pass in CI, plus Brakeman and RuboCop. Liquid tests include parity between the push and the email.
+- **192 Liquid tests**, **11 Braze Canvas tests** and **190 Rails tests** pass in CI, plus Brakeman and RuboCop. Liquid tests include parity between the push and the email.
 - **13 SQL checks**, 11 of them recorded passing in a clean Snowflake account on 2026-11-01. The two experiment_bucket checks were added after that run and have not been run in Snowflake.
 - **Braze trial previews matched the tests**, including all three abort cases.
 - **No live results.** Nothing here has sent a real message. The planned measure is first-reward use within 14 days, compared with the control group.
@@ -84,7 +84,15 @@ With only a few minutes, start with the "Who can receive it" checks in [`04-qa-a
 
 ## Running the checks
 
+`bin/verify` runs every check below in one command; run it before every push. `bin/verify --no-rails` skips Rails on a machine without Ruby.
+
 ```bash
+# Everything, in order
+bin/verify
+
+# Scripts: secret scan tests and the SQL check count against the docs
+python -m unittest discover -s scripts
+
 # Liquid: blocks, messages, push/email parity
 cd liquid && pip install -r requirements.txt && python -m pytest tests -q
 
