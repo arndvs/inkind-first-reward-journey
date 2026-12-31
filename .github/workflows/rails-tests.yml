@@ -5,6 +5,9 @@ on:
     paths: ["rails/**", "01-data-contract.md", ".github/workflows/rails-tests.yml"]
   pull_request:
     paths: ["rails/**", "01-data-contract.md", ".github/workflows/rails-tests.yml"]
+  schedule:
+    - cron: "17 14 * * 1" # Mondays, 7:17am Pacific - catches advisories published with no repo change
+  workflow_dispatch:
 
 # No secrets are used: the tests stub Snowflake and Braze with WebMock.
 jobs:
@@ -23,3 +26,6 @@ jobs:
       - run: bin/rails db:prepare test
       - run: bin/brakeman --no-pager
       - run: bin/rubocop
+      - run: bin/bundler-audit
+      - run: bin/importmap audit
+      - run: env RAILS_ENV=test bin/rails db:seed:replant
