@@ -99,7 +99,7 @@ Status: **Built** means the repo enforces it and a check covers it. **Designed**
 | Payload is built once and never rebuilt on retry | stored payload | `rails/app/jobs/braze/track_job.rb` | `rails/test/jobs/` | Built |
 | Payloads carry no personal fields | no email or name | `rails/app/lib/braze/payloads.rb` | `rails/test/lib/braze/payloads_test.rb` | Built |
 | Requests stay under 75 objects | validator limit | `rails/app/lib/braze/validator.rb` | `rails/test/lib/braze/validator_test.rb` | Built (batching not built, G-07) |
-| Cloud Data Ingestion view is correct | `UPDATED_AT`, nulls kept | `sql/01_braze_view.sql` | `sql/03_checks.sql` (11 checks) | Built |
+| Cloud Data Ingestion view is correct | `UPDATED_AT`, nulls kept | `sql/01_braze_view.sql` | `sql/03_checks.sql` (13 checks) | Built |
 | Redeemed reward clears its fields in Braze | `OBJECT_CONSTRUCT_KEEP_NULL` | `sql/01_braze_view.sql` | `sql/03_checks.sql` | Built |
 | Message aborts with no unused reward, zero reward, or missing minimum | Liquid abort | `03-message.liquid` | `liquid/tests/test_messages.py` | Built |
 | Message never shows an unpriced minimum | minimum always in copy | `03-message.liquid` | `liquid/tests/test_messages.py` | Built |
